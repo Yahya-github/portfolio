@@ -85,10 +85,10 @@ describe("ProjectsPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("renders five rows with number, sub-level name and three lines", () => {
+  it("renders six rows with number, sub-level name and three lines", () => {
     const { container } = renderPage();
     const items = container.querySelectorAll("ol > li");
-    expect(items).toHaveLength(5);
+    expect(items).toHaveLength(6);
     items.forEach((li, i) => {
       const row = projects.rows[i];
       const scope = within(li as HTMLElement);
@@ -103,6 +103,7 @@ describe("ProjectsPage", () => {
     });
     expect(items[0]).toHaveTextContent("02.2");
     expect(items[4]).toHaveTextContent("02.6");
+    expect(items[5]).toHaveTextContent("02.7");
   });
 
   it("links rows with an external link in a new tab and the rest unlinked", () => {
@@ -123,10 +124,10 @@ describe("ProjectsPage", () => {
     });
     expect(labels).toEqual(["Live site", "Code", "Team site"]);
     expect(within(items[2] as HTMLElement).queryByRole("link")).toBeNull(); // CRC problems
-    expect(within(items[4] as HTMLElement).queryByRole("link")).toBeNull(); // Showdown AI
+    expect(within(items[5] as HTMLElement).queryByRole("link")).toBeNull(); // Showdown AI
   });
 
-  it("links Atlantis and Robot firmware to their routes in the same tab, before the external link", () => {
+  it("links Atlantis, Robot firmware and ECHØ to their routes in the same tab, before the external link", () => {
     const { container } = renderPage();
     const items = container.querySelectorAll("ol > li");
     const cases: [number, string, string, string][] = [
@@ -151,7 +152,14 @@ describe("ProjectsPage", () => {
       "data-cursor-tag",
       "Rotate the robot",
     );
-    for (const idx of [0, 2, 4]) {
+    const echoLinks = items[4].querySelectorAll("a");
+    expect(echoLinks).toHaveLength(1);
+    expect(echoLinks[0]).toHaveTextContent("How it works");
+    expect(echoLinks[0]).toHaveAttribute("href", "/projects/echo/");
+    expect(echoLinks[0]).not.toHaveAttribute("target");
+    expect(echoLinks[0]).not.toHaveAttribute("rel");
+    expect(echoLinks[0]).toHaveAttribute("data-cursor-tag", "Read about ECHØ");
+    for (const idx of [0, 2, 5]) {
       expect(projects.rows[idx].dive).toBeNull();
       expect(items[idx].querySelector('a:not([target="_blank"])')).toBeNull();
     }
@@ -161,7 +169,7 @@ describe("ProjectsPage", () => {
     renderPage();
     const link = screen.getByRole("link", { name: "Read the deep dive" });
     expect(link).toHaveAttribute("href", "/projects/facturo/");
-    expect(screen.getAllByRole("link")).toHaveLength(6);
+    expect(screen.getAllByRole("link")).toHaveLength(7);
   });
 
   it("gives the MAME row its mark, trigger and preview", () => {
@@ -184,7 +192,7 @@ describe("ProjectsPage", () => {
     }
   });
 
-  it("names all six projects and keeps three lines per row", () => {
+  it("names all seven projects and keeps three lines per row", () => {
     const { container } = renderPage();
     for (const r of projects.rows) {
       expect(screen.getByRole("heading", { name: r.name })).toBeInTheDocument();

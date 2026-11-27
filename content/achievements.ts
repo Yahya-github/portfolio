@@ -78,5 +78,20 @@ export const achievements = {
       },
       cursorTag: "See the post",
     },
+    {
+      rank: "1st",
+      result: "McGill CodeJam 16, People First category",
+      detail: "With ECHØ, a laptop that works as a sonar, November 2026",
+      href: null,
+      accentRank: false,
+      preview: {
+        kind: "text",
+        caption: [
+          "1st place, People First category",
+          "Team 4 Braincells, McGill CodeJam 16",
+        ],
+      },
+      cursorTag: null,
+    },
   ],
 } as const satisfies AchievementsContent;

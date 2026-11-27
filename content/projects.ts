@@ -156,6 +156,21 @@ export const projects = {
     },
     {
       number: "02.6",
+      name: "ECHØ",
+      link: null,
+      lines: [
+        "Turns a laptop into a sonar, no camera and no extra hardware",
+        "Built the sonar engine and the gesture model",
+        "1st place, People First, McGill CodeJam 16",
+      ],
+      mark: null,
+      preview: null,
+      linkCursorTag: null,
+      dive: { label: "How it works", href: "/projects/echo/" },
+      diveCursorTag: "Read about ECHØ",
+    },
+    {
+      number: "02.7",
       name: "Showdown AI",
       link: null,
       lines: [

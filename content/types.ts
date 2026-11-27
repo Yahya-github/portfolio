@@ -271,6 +271,29 @@ export interface FacturoDeepDiveContent {
   readonly backLabel: string;
 }
 
+export interface EchoSection {
+  readonly id: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+}
+
+/** ECHØ deep dive: the Facturo layout with text-only ruled sections (no images). */
+export interface EchoDeepDiveContent {
+  readonly route: "/projects/echo/";
+  readonly title: string;
+  readonly headerLabel: string;
+  readonly metaTitle: string;
+  readonly metaDescription: string;
+  readonly lead: string;
+  readonly meta: readonly [string, string, string];
+  readonly sections: readonly EchoSection[];
+  readonly links: {
+    readonly heading: string;
+    readonly items: readonly DeepDiveLink[];
+  };
+  readonly backLabel: string;
+}
+
 export type ProofClearance = "pending" | "cleared" | "withheld";
 
 export interface ProofGate {

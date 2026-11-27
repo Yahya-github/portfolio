@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { DeepDiveFooter } from "@/components/deep-dive/DeepDiveFooter";
+import { EchoDeepDive } from "@/components/deep-dive/EchoDeepDive";
 import { FacturoDeepDive } from "@/components/deep-dive/FacturoDeepDive";
 import { facturo } from "@/content/facturo";
 import { site } from "@/content/site";
@@ -35,6 +36,42 @@ describe("FacturoDeepDive", () => {
     const link = screen.getByRole("link", { name: "Demo repo" });
     expect(link).toHaveAttribute("target", "_blank");
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+});
+
+describe("EchoDeepDive", () => {
+  it("renders one h1 and the ruled sections in order", () => {
+    render(<EchoDeepDive />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { level: 1, name: "ECHØ" }),
+    ).toBeInTheDocument();
+    const h2s = screen
+      .getAllByRole("heading", { level: 2 })
+      .map((h) => h.textContent);
+    expect(h2s).toEqual([
+      "How it works",
+      "No camera",
+      "Three apps on top",
+      "The model",
+      "My part",
+      "Built with AI agents",
+      "Honest numbers",
+      "What I learned the hard way",
+      "Team",
+      "Links",
+    ]);
+  });
+
+  it("has no images, one pictogram and only the internal Back link", () => {
+    const { container } = render(<EchoDeepDive />);
+    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    expect(container.querySelectorAll('[data-mark="echo"]')).toHaveLength(1);
+    const links = screen.getAllByRole("link");
+    expect(links).toHaveLength(1);
+    expect(links[0]).toHaveTextContent("Back to Projects");
+    expect(links[0]).toHaveAttribute("href", "/projects/");
+    expect(links[0]).not.toHaveAttribute("target");
   });
 });
 

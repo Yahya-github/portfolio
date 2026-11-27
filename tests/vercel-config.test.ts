@@ -121,6 +121,7 @@ describe("vercel-config rule disjointness", () => {
     ["/projects/", SITE],
     ["/projects/atlantis/", SITE],
     ["/projects/robot/", SITE],
+    ["/projects/echo/", SITE],
     ["/games/atlantis/abc/play.html", GAME],
     ["/models/robot/abc/robot.bin", SITE],
     ["/_next/static/x.js", SITE],

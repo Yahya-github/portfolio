@@ -146,13 +146,13 @@ describe("AchievementsPage", () => {
     );
   });
 
-  it("renders five preview items and no svg", () => {
+  it("renders six preview items and no svg", () => {
     const { container } = render(
       <PageLevelProvider level={1}>
         <AchievementsPage />
       </PageLevelProvider>,
     );
-    expect(container.querySelectorAll("li[data-preview-item]")).toHaveLength(5);
+    expect(container.querySelectorAll("li[data-preview-item]")).toHaveLength(6);
     expect(container.querySelector("svg")).toBeNull();
   });
 
@@ -168,8 +168,8 @@ describe("AchievementsPage", () => {
     expect(line).toHaveAttribute("data-cursor-snap");
     expect(line).not.toHaveAttribute("href");
     const text = container.querySelectorAll("figure[data-preview-text]");
-    expect(text).toHaveLength(1);
-    expect(text[0]).toHaveAttribute("aria-hidden", "true");
+    expect(text).toHaveLength(2); // 75/75 and CodeJam 16
+    text.forEach((t) => expect(t).toHaveAttribute("aria-hidden", "true"));
   });
 
   it("renders one image per photo line with the content alt text", () => {

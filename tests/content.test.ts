@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { about } from "@/content/about";
 import { achievements } from "@/content/achievements";
 import { experience } from "@/content/experience";
+import { echo } from "@/content/echo";
 import { facturo } from "@/content/facturo";
 import { indexPage } from "@/content/index";
 import { notFound } from "@/content/not-found";
@@ -24,6 +25,7 @@ const ALL_CONTENT = {
   facturo,
   atlantis,
   robot,
+  echo,
   notFound,
 };
 
@@ -84,6 +86,17 @@ describe("achievements", () => {
     });
   });
 
+  it("lists six lines, the CodeJam 16 People First award last", () => {
+    expect(achievements.lines).toHaveLength(6);
+    expect(achievements.lines[5]).toMatchObject({
+      rank: "1st",
+      result: "McGill CodeJam 16, People First category",
+      href: null,
+      accentRank: false,
+      cursorTag: null,
+    });
+  });
+
   it("accents exactly one rank", () => {
     expect(achievements.lines.filter((l) => l.accentRank)).toHaveLength(1);
   });
@@ -108,15 +121,18 @@ describe("links", () => {
 });
 
 describe("projects", () => {
-  it("lists five rows, MAME first, numbered 02.2 to 02.6", () => {
-    expect(projects.rows).toHaveLength(5);
+  it("lists six rows, MAME first, numbered 02.2 to 02.7", () => {
+    expect(projects.rows).toHaveLength(6);
     expect(projects.rows[0].name).toBe("MAME Tool Rental");
+    expect(projects.rows[4].name).toBe("ECHØ");
+    expect(projects.rows[5].name).toBe("Showdown AI");
     expect(projects.rows.map((r) => r.number)).toEqual([
       "02.2",
       "02.3",
       "02.4",
       "02.5",
       "02.6",
+      "02.7",
     ]);
   });
 });
@@ -141,12 +157,12 @@ describe("phase 6 content", () => {
     );
   });
 
-  it("gives every achievement a preview, text only for 75/75", () => {
+  it("gives every achievement a preview, text only for 75/75 and CodeJam 16", () => {
     for (const line of achievements.lines) {
       expect(line.preview).toBeDefined();
     }
     const text = achievements.lines.filter((l) => l.preview.kind === "text");
-    expect(text.map((l) => l.rank)).toEqual(["75/75"]);
+    expect(text.map((l) => l.rank)).toEqual(["75/75", "1st"]);
   });
 
   it("puts marks on exactly the 7 listed rows", () => {
@@ -182,5 +198,67 @@ describe("phase 6 content", () => {
     for (const item of facturo.links.items) {
       expect(item.href).toMatch(SAFE_HREF);
     }
+  });
+});
+
+describe("ECHØ copy guard", () => {
+  const echoRow = projects.rows.find((r) => r.name === "ECHØ");
+  const award = achievements.lines[5];
+  const scopes: Readonly<Record<string, string>> = {
+    "content/echo": JSON.stringify(echo),
+    "the Projects row": JSON.stringify(echoRow),
+    "the Achievements line": JSON.stringify(award),
+  };
+  // Numbers and claims the team repo does not back (see the plan's Sources table).
+  const BANNED: ReadonlyArray<readonly [string, RegExp]> = [
+    ["48 of 50", /48 of 50/],
+    ["202 sessions", /\b202\b/],
+    ["a 3 m range", /\b3 m /],
+    ["66%", /66%/],
+    ["70%", /70%/],
+    ["71%", /71%/],
+    ["77%", /77%/],
+    ["40 hours", /40 hours/],
+    ["stroke", /stroke/i],
+    ["eczema", /eczema/i],
+    ["Chrome", /chrome/i],
+    ["a URL", /http/i],
+    ["an em dash", /—/],
+  ];
+
+  for (const [scope, text] of Object.entries(scopes)) {
+    for (const [label, pattern] of BANNED) {
+      it(`${scope} has no ${label}`, () => {
+        expect(text).not.toMatch(pattern);
+      });
+    }
+  }
+
+  it("sets the honest 45% result next to the calibrated 96% result", () => {
+    const numbers = echo.sections.find((s) => s.id === "numbers");
+    expect(numbers).toBeDefined();
+    const text = JSON.stringify(numbers);
+    expect(text).toContain("about 45%");
+    expect(text).toContain("96%");
+  });
+
+  it("links only back to Projects", () => {
+    expect(echo.links.items).toEqual([
+      {
+        label: "Back to Projects",
+        href: "/projects/",
+        source: null,
+        external: false,
+      },
+    ]);
+  });
+
+  it("opens the row in the same tab with no external link", () => {
+    expect(echoRow?.link).toBeNull();
+    expect(echoRow?.dive).toEqual({
+      label: "How it works",
+      href: "/projects/echo/",
+    });
+    expect(echoRow?.diveCursorTag).toBe("Read about ECHØ");
   });
 });
