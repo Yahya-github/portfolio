@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./project-mark.module.css";
 
-export type MarkProject = "facturo" | "atlantis" | "robot";
+export type MarkProject = "facturo" | "atlantis" | "robot" | "echo";
 
 /** Every pictogram is drawn on one square 400 grid and keeps clear of the edge. */
 const VIEW = 400;
@@ -51,6 +51,23 @@ function boltPath(count: number, ringR: number, boltR: number): string {
   return parts.join("");
 }
 
+/** One sonar arc band opening right: outer arc down, a straight cut in, inner arc back, closed. */
+function arcBand(
+  cx: number,
+  cy: number,
+  r0: number,
+  r1: number,
+  deg: number,
+): string {
+  const a = (deg * Math.PI) / 180;
+  const at = (r: number, sign: number): string =>
+    `${round(cx + r * Math.cos(a))} ${round(cy + sign * r * Math.sin(a))}`;
+  return (
+    `M${at(r1, -1)}A${r1} ${r1} 0 0 1 ${at(r1, 1)}` +
+    `L${at(r0, 1)}A${r0} ${r0} 0 0 0 ${at(r0, -1)}Z`
+  );
+}
+
 const CIRCLE = (r: number): string =>
   `M${CENTRE - r} ${CENTRE}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 ${-r * 2} 0Z`;
 
@@ -74,15 +91,23 @@ const ROBOT_PATH =
   "M138 112H214A56 56 0 0 1 214 224L266 292H218L178 238V292H138Z" +
   "M178 150H210A18 18 0 0 1 210 186H178Z";
 
+/** ECHØ: a laptop with an E and sonar arcs cut out of its screen. */
+const ECHO_PATH =
+  "M60 60H340V276H60Z" +
+  "M100 120H168V144H126V158H160V182H126V196H168V220H100Z" +
+  `${arcBand(172, 170, 44, 60, 38)}${arcBand(172, 170, 84, 100, 38)}${arcBand(172, 170, 124, 140, 38)}` +
+  "M24 296H376L352 340H48Z";
+
 const SHAPES: Readonly<Record<MarkProject, ReactNode>> = {
   facturo: <path d={FACTURO_PATH} fillRule="evenodd" />,
   atlantis: <path d={ATLANTIS_PATH} fillRule="evenodd" />,
   robot: <path d={ROBOT_PATH} fillRule="evenodd" />,
+  echo: <path d={ECHO_PATH} fillRule="evenodd" />,
 };
 
 /**
  * Opening colour mark for a project page: one whole, flat pictogram in the project colour
- * (ticket, porthole, cog), with the name's initial carved out as negative space. Decorative.
+ * (ticket, porthole, cog, laptop), with the name's initial carved out as negative space. Decorative.
  */
 export function ProjectMark({ project }: { readonly project: MarkProject }) {
   return (

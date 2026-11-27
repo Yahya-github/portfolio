@@ -281,7 +281,7 @@ export interface ProofGate {
   readonly robot: { readonly clearance: ProofClearance };
 }
 
-export type DiveProject = "facturo" | "atlantis" | "robot";
+export type DiveProject = "facturo" | "atlantis" | "robot" | "echo";
 
 export interface AtlantisBuild {
   readonly version: string;

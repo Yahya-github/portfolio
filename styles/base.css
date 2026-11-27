@@ -188,3 +188,6 @@ html[data-opening="pending"] nav[data-pager="letters"] > a {
 [data-dive="robot"] {
   --color-accent: var(--color-accent-robot);
 }
+[data-dive="echo"] {
+  --color-accent: var(--color-accent-echo);
+}

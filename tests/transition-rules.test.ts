@@ -40,6 +40,7 @@ describe("shouldSkipTransition", () => {
     ["/projects/", "/projects/"],
     ["/projects/facturo/", "/projects/atlantis/"],
     ["/projects/facturo/", "/"],
+    ["/projects/echo/", "/projects/robot/"],
     ["/about/", "/projects/robot/"],
     ["/projects/", "/projects/other/"],
   ])("skips the pair %s -> %s", (fromPath, toPath) => {

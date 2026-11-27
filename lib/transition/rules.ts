@@ -1,8 +1,9 @@
-/** The three deep-dive routes that morph from and back to their Projects row (D-17). */
+/** The four deep-dive routes that morph from and back to their Projects row (D-17). */
 export const DIVE_ROUTES = [
   "/projects/facturo/",
   "/projects/atlantis/",
   "/projects/robot/",
+  "/projects/echo/",
 ] as const;
 
 export const PROJECTS_ROUTE = "/projects/";

@@ -15,6 +15,7 @@ export const DISPLAY_WORD_EM: Readonly<Record<string, number>> = {
   LinkedIn: 2.69,
   Facturo: 2.36,
   GitHub: 2.19,
+  ECHØ: 1.75,
   Email: 1.72,
   Work: 1.67,
   TWO: 1.49,

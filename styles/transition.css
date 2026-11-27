@@ -31,6 +31,10 @@
     view-transition-name: dive-title-robot;
   }
 
+  .dive-title-echo {
+    view-transition-name: dive-title-echo;
+  }
+
   .dive-surface-facturo {
     view-transition-name: dive-surface-facturo;
   }
@@ -41,6 +45,10 @@
 
   .dive-surface-robot {
     view-transition-name: dive-surface-robot;
+  }
+
+  .dive-surface-echo {
+    view-transition-name: dive-surface-echo;
   }
 
   ::view-transition-group(*) {
@@ -60,26 +68,30 @@
   /* Titles: the group moves and scales; the two snapshots cross-fade quickly. */
   ::view-transition-old(dive-title-facturo),
   ::view-transition-old(dive-title-atlantis),
-  ::view-transition-old(dive-title-robot) {
+  ::view-transition-old(dive-title-robot),
+  ::view-transition-old(dive-title-echo) {
     animation: vt-fade-out var(--dur-ui) var(--ease-page) both;
   }
 
   ::view-transition-new(dive-title-facturo),
   ::view-transition-new(dive-title-atlantis),
-  ::view-transition-new(dive-title-robot) {
+  ::view-transition-new(dive-title-robot),
+  ::view-transition-new(dive-title-echo) {
     animation: vt-fade-in var(--dur-ui) var(--ease-page) both;
   }
 
   /* Surfaces: reveal with clip-path, never a width or height animation. */
   ::view-transition-old(dive-surface-facturo),
   ::view-transition-old(dive-surface-atlantis),
-  ::view-transition-old(dive-surface-robot) {
+  ::view-transition-old(dive-surface-robot),
+  ::view-transition-old(dive-surface-echo) {
     animation: vt-fade-out var(--dur-page) var(--ease-page) both;
   }
 
   ::view-transition-new(dive-surface-facturo),
   ::view-transition-new(dive-surface-atlantis),
-  ::view-transition-new(dive-surface-robot) {
+  ::view-transition-new(dive-surface-robot),
+  ::view-transition-new(dive-surface-echo) {
     animation: vt-reveal var(--dur-page) var(--ease-page) both;
   }
 

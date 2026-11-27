@@ -10,8 +10,9 @@ const TEXT_TOKENS = [
   "accent-facturo",
   "accent-atlantis",
   "accent-robot",
+  "accent-echo",
 ] as const;
-const DIVE_PROJECTS = ["facturo", "atlantis", "robot"] as const;
+const DIVE_PROJECTS = ["facturo", "atlantis", "robot", "echo"] as const;
 const AA_NORMAL = 4.5;
 const MIN_GREY = 0x8a;
 const MAX_RATIO = 21;
