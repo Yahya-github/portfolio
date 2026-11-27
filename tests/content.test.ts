@@ -121,18 +121,16 @@ describe("links", () => {
 });
 
 describe("projects", () => {
-  it("lists six rows, MAME first, numbered 02.2 to 02.7", () => {
-    expect(projects.rows).toHaveLength(6);
+  it("lists five rows, MAME first, ECHØ last, numbered 02.2 to 02.6", () => {
+    expect(projects.rows).toHaveLength(5);
     expect(projects.rows[0].name).toBe("MAME Tool Rental");
     expect(projects.rows[4].name).toBe("ECHØ");
-    expect(projects.rows[5].name).toBe("Showdown AI");
     expect(projects.rows.map((r) => r.number)).toEqual([
       "02.2",
       "02.3",
       "02.4",
       "02.5",
       "02.6",
-      "02.7",
     ]);
   });
 });
