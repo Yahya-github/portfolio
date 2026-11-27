@@ -169,20 +169,5 @@ export const projects = {
       dive: { label: "How it works", href: "/projects/echo/" },
       diveCursorTag: "Read about ECHØ",
     },
-    {
-      number: "02.7",
-      name: "Showdown AI",
-      link: null,
-      lines: [
-        "A competitive battle agent",
-        "An agent that plays ranked Pokémon Showdown battles",
-        "In progress, nothing built yet",
-      ],
-      mark: null,
-      preview: null,
-      linkCursorTag: null,
-      dive: null,
-      diveCursorTag: null,
-    },
   ],
 } as const satisfies ProjectsContent;
