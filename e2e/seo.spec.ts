@@ -3,6 +3,7 @@ import { test, expect } from "@playwright/test";
 import { atlantis } from "../content/atlantis";
 import { atlantisBuild } from "../content/generated/atlantis-build";
 import { robotModel } from "../content/generated/robot-model";
+import { echo } from "../content/echo";
 import { facturo } from "../content/facturo";
 import { proofGate } from "../content/proof-gate";
 import { robot } from "../content/robot";
@@ -35,6 +36,11 @@ const PAGES = [
     description: robotViewerOn(proofGate, robotModel)
       ? robot.metaDescription
       : robot.metaDescriptionStill,
+  },
+  {
+    route: echo.route,
+    title: echo.metaTitle,
+    description: echo.metaDescription,
   },
 ];
 

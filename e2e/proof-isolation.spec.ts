@@ -1,11 +1,12 @@
 // Success criterion 3: no route other than its own pays for the proof pieces.
-// Request audit across all nine sitemap routes.
+// Request audit across all ten sitemap routes.
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
 import { atlantis } from "../content/atlantis";
 import { atlantisBuild } from "../content/generated/atlantis-build";
 import { robotModel } from "../content/generated/robot-model";
+import { echo } from "../content/echo";
 import { facturo } from "../content/facturo";
 import { proofGate } from "../content/proof-gate";
 import { robot } from "../content/robot";
@@ -19,6 +20,7 @@ const ROUTES = [
   facturo.route,
   atlantis.route,
   robot.route,
+  echo.route,
 ];
 const STUB_DIR = join("e2e", "fixtures", "game-stub");
 const IDLE_MS = 1000;

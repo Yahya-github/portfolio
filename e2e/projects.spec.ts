@@ -10,6 +10,7 @@ const NAMES = [
   "Atlantis",
   "CRC problems",
   "Robot firmware",
+  "ECHØ",
   "Showdown AI",
 ];
 
@@ -142,11 +143,11 @@ for (const viewport of [
       await expect.poll(() => opacityOf(colour)).toBe("1");
     });
 
-    test("all five rows end above the footer", async ({ page }) => {
+    test("all six rows end above the footer", async ({ page }) => {
       const footer = await boxOf(page.locator("footer"));
       const rows = page.locator(ROWS);
-      await expect(rows).toHaveCount(5);
-      for (let i = 0; i < 5; i++) {
+      await expect(rows).toHaveCount(6);
+      for (let i = 0; i < 6; i++) {
         const b = await boxOf(rows.nth(i));
         expect(b.y + b.height).toBeLessThanOrEqual(footer.y + 1);
       }

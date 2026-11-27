@@ -120,7 +120,10 @@ const DEEP_DIVES = [
   "/projects/facturo/",
   "/projects/atlantis/",
   "/projects/robot/",
+  "/projects/echo/",
 ];
+// ECHØ ships with no external link (only Back to Projects); any link added later is checked below.
+const NO_EXTERNAL_LINKS = new Set(["/projects/echo/"]);
 
 for (const deepDive of DEEP_DIVES) {
   test(`${deepDive} header links the resume and Say hi`, async ({ page }) => {
@@ -141,7 +144,8 @@ for (const deepDive of DEEP_DIVES) {
     await page.goto(deepDive);
     const links = page.locator('a[target="_blank"]');
     const count = await links.count();
-    expect(count).toBeGreaterThan(0);
+    if (NO_EXTERNAL_LINKS.has(deepDive)) expect(count).toBe(0);
+    else expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const link = links.nth(i);
       const href = (await link.getAttribute("href")) ?? "";

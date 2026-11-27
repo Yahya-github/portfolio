@@ -19,6 +19,7 @@ const ROUTES = [
   { name: "facturo-deep-dive", route: "/projects/facturo/" },
   { name: "atlantis", route: "/projects/atlantis/" },
   { name: "robot", route: "/projects/robot/" },
+  { name: "echo", route: "/projects/echo/" },
   { name: "not-found", route: "/this-page-does-not-exist/" },
 ];
 

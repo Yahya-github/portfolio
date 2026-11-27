@@ -37,7 +37,7 @@ for (const viewport of [
       page,
     }) => {
       const items = page.locator(ITEMS);
-      await expect(items).toHaveCount(5);
+      await expect(items).toHaveCount(6);
       await expect(items.first()).toContainText("75/75");
       await expect(items.first()).toContainText(
         "Canadian Computing Competition, perfect score",
@@ -52,7 +52,7 @@ for (const viewport of [
             return `${s.fontSize}/${s.fontWeight}`;
           });
       const first = await styleOf(0);
-      for (let i = 1; i < 5; i++) expect(await styleOf(i)).toBe(first);
+      for (let i = 1; i < 6; i++) expect(await styleOf(i)).toBe(first);
     });
 
     test("hover shows the colour preview inside the viewport", async ({
@@ -171,8 +171,8 @@ test.describe("touch phone", () => {
         .evaluate((el) => (el as HTMLImageElement).currentSrc);
       expect(src).toContain("-grey");
     }
-    await expect(
-      page.locator(`${ITEMS} figure[data-preview-text]`),
-    ).toBeHidden();
+    const textPreviews = page.locator(`${ITEMS} figure[data-preview-text]`);
+    await expect(textPreviews).toHaveCount(2); // 75/75 and CodeJam 16
+    for (const fig of await textPreviews.all()) await expect(fig).toBeHidden();
   });
 });

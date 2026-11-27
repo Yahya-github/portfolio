@@ -2,7 +2,7 @@
 import { test, expect, type Page } from "@playwright/test";
 
 const PROJECTS = "/projects/";
-const DIVES = ["facturo", "atlantis", "robot"] as const;
+const DIVES = ["facturo", "atlantis", "robot", "echo"] as const;
 const DESKTOP = { width: 1440, height: 900 };
 
 const pathname = (page: Page) => new URL(page.url()).pathname;

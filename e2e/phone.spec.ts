@@ -112,8 +112,8 @@ test.describe("per-page phone layouts at 390x844", () => {
     await expect(root.locator('[class*="rows"]')).toBeHidden();
     await expect(root.locator('[class*="one"]')).toBeVisible();
     const items = root.locator("ol > li");
-    await expect(items).toHaveCount(5);
-    for (let i = 0; i < 5; i += 1) {
+    await expect(items).toHaveCount(6);
+    for (let i = 0; i < 6; i += 1) {
       const spans = items.nth(i).locator("span");
       const tops = [
         (await box(spans.nth(0))).y,
