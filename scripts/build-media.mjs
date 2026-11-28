@@ -55,8 +55,15 @@ const FACTURO_FRAMES = [
   "10-clients",
 ];
 const ATLANTIS_FRAMES = ["01", "02", "03"];
-const PNG_MARKS = ["gdg", "icpc", "mame", "mcgill-robotics", "mercor"];
-const SVG_MARKS = ["crc", "facturo"];
+const PNG_MARKS = [
+  "atlantis",
+  "gdg",
+  "icpc",
+  "mame",
+  "mcgill-robotics",
+  "mercor",
+];
+const SVG_MARKS = ["crc", "echo", "facturo"];
 
 /** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean,page?:number,gif?:boolean}[]} */
 const JOBS = [];

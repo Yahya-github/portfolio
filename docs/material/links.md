@@ -113,6 +113,10 @@ The LinkedIn profile URL answers 999 to scripted requests (LinkedIn's bot wall).
 | logos/mercor.png | Mercor lockup (source) | Image pasted by Yahya, 2026-11-07 (plan 01-08) | Trimmed, max 1200px, stripped |
 | logos/mercor-mark.png | Mercor "M" ribbon mark, brand colours | same | Cropped from the lockup, 96px tall, stripped |
 | logos/mercor-mark-mono.png | Mono twin of the mark | same | Single colour #8e8e8e, same alpha |
+| logos/atlantis-mark.png | Atlantis mark: the game's own app icon (blue "A" on light blue), 96px tall | `assets/icon.png` (128x128) in Yahya's Atlantis repo, 2026-11-27 | Resized to 96px, metadata stripped |
+| logos/atlantis-mark-mono.png | Mono twin of the mark | same | Greyscale remapped into the dim range (background #8e8e8e, the "A" darker), same alpha; the icon is a full square, so a flat colour would lose the letter |
+| logos/echo-mark.svg | ECHØ mark: the project's violet laptop pictogram (E with three sonar arcs) | Path from `components/deep-dive/ProjectMark.tsx` (`ECHO_PATH`) | Flat single path, fill #c08ef2, tight viewBox `24 60 352 280`, no CSS variables or references |
+| logos/echo-mark-mono.svg | Mono twin of the mark | same | Same path, single colour #8e8e8e |
 | logos/mame.png | MAME lockup (source: blueprint "M", MAME wordmark and shield) | Logo file supplied for change round 6 (2026-11-07) | Trimmed, max 1200px, stripped |
 | logos/mame-mark.png | MAME shield mark, brand red with the white "M" | same | Cropped from the source (the shield only), 96px tall, stripped |
 | logos/mame-mark-mono.png | Mono twin of the mark | same | Single colour #8e8e8e; alpha scaled by the red, so the white "M" and details are knocked out and the shield keeps its detail |
