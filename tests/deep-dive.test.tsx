@@ -63,15 +63,29 @@ describe("EchoDeepDive", () => {
     ]);
   });
 
-  it("has no images, one pictogram and only the internal Back link", () => {
+  it("has no images, one pictogram, three safe external links and Back", () => {
     const { container } = render(<EchoDeepDive />);
     expect(screen.queryAllByRole("img")).toHaveLength(0);
     expect(container.querySelectorAll('[data-mark="echo"]')).toHaveLength(1);
     const links = screen.getAllByRole("link");
-    expect(links).toHaveLength(1);
-    expect(links[0]).toHaveTextContent("Back to Projects");
-    expect(links[0]).toHaveAttribute("href", "/projects/");
-    expect(links[0]).not.toHaveAttribute("target");
+    expect(links.map((l) => l.textContent)).toEqual([
+      "Live demo",
+      "Code",
+      "Devpost",
+      "Back to Projects",
+    ]);
+    const external = links.slice(0, 3);
+    expect(external.map((l) => l.getAttribute("href"))).toEqual([
+      "https://echo-codejam16.vercel.app",
+      "https://github.com/I-ala-Wilson/codejam16",
+      "https://devpost.com/software/codejam16",
+    ]);
+    for (const l of external) {
+      expect(l).toHaveAttribute("target", "_blank");
+      expect(l).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    expect(links[3]).toHaveAttribute("href", "/projects/");
+    expect(links[3]).not.toHaveAttribute("target");
   });
 });
 

@@ -122,8 +122,6 @@ const DEEP_DIVES = [
   "/projects/robot/",
   "/projects/echo/",
 ];
-// ECHØ ships with no external link (only Back to Projects); any link added later is checked below.
-const NO_EXTERNAL_LINKS = new Set(["/projects/echo/"]);
 
 for (const deepDive of DEEP_DIVES) {
   test(`${deepDive} header links the resume and Say hi`, async ({ page }) => {
@@ -144,8 +142,7 @@ for (const deepDive of DEEP_DIVES) {
     await page.goto(deepDive);
     const links = page.locator('a[target="_blank"]');
     const count = await links.count();
-    if (NO_EXTERNAL_LINKS.has(deepDive)) expect(count).toBe(0);
-    else expect(count).toBeGreaterThan(0);
+    expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const link = links.nth(i);
       const href = (await link.getAttribute("href")) ?? "";
@@ -156,6 +153,20 @@ for (const deepDive of DEEP_DIVES) {
     }
   });
 }
+
+test("/projects/echo/ has exactly the three approved external links", async ({
+  page,
+}) => {
+  await page.goto("/projects/echo/");
+  const hrefs = await page
+    .locator('main a[target="_blank"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+  expect(hrefs).toEqual([
+    "https://echo-codejam16.vercel.app",
+    "https://github.com/I-ala-Wilson/codejam16",
+    "https://devpost.com/software/codejam16",
+  ]);
+});
 
 // PROOF-01 / PROOF-02 with JS off: the stills, links and fallbacks carry the page.
 test("/projects/atlantis/ works without scripts: poster, gallery and links, no Play button", async ({

@@ -212,36 +212,64 @@ describe("ECHØ copy guard", () => {
     ["48 of 50", /48 of 50/],
     ["202 sessions", /\b202\b/],
     ["a 3 m range", /\b3 m /],
+    ["45%", /45%/],
+    ["96", /96/],
+    ["22%", /22%/],
     ["66%", /66%/],
-    ["70%", /70%/],
     ["71%", /71%/],
     ["77%", /77%/],
     ["40 hours", /40 hours/],
     ["stroke", /stroke/i],
     ["eczema", /eczema/i],
     ["Chrome", /chrome/i],
-    ["a URL", /http/i],
+    ["an unapproved URL", /http/i],
     ["an em dash", /—/],
   ];
+  // The three approved external links are the only URLs allowed.
+  const APPROVED_URLS = [
+    "https://echo-codejam16.vercel.app",
+    "https://github.com/I-ala-Wilson/codejam16",
+    "https://devpost.com/software/codejam16",
+  ];
+  const withoutApproved = (text: string): string =>
+    APPROVED_URLS.reduce((t, u) => t.split(u).join(""), text);
 
   for (const [scope, text] of Object.entries(scopes)) {
     for (const [label, pattern] of BANNED) {
       it(`${scope} has no ${label}`, () => {
-        expect(text).not.toMatch(pattern);
+        expect(withoutApproved(text)).not.toMatch(pattern);
       });
     }
   }
 
-  it("sets the honest 45% result next to the calibrated 96% result", () => {
+  it("gives the over 70% figure with no 45% or 96% claim", () => {
     const numbers = echo.sections.find((s) => s.id === "numbers");
     expect(numbers).toBeDefined();
     const text = JSON.stringify(numbers);
-    expect(text).toContain("about 45%");
-    expect(text).toContain("96%");
+    expect(text).toContain("over 70%");
+    expect(text).not.toMatch(/45%|96|22%/);
   });
 
-  it("links only back to Projects", () => {
+  it("links to the three approved external pages, then back to Projects", () => {
     expect(echo.links.items).toEqual([
+      {
+        label: "Live demo",
+        href: "https://echo-codejam16.vercel.app",
+        source: "Vercel",
+        external: true,
+      },
+      {
+        label: "Code",
+        href: "https://github.com/I-ala-Wilson/codejam16",
+        source: "GitHub, teammate's repo",
+        external: true,
+      },
+      {
+        label: "Devpost",
+        href: "https://devpost.com/software/codejam16",
+        source: "devpost.com",
+        external: true,
+      },
       {
         label: "Back to Projects",
         href: "/projects/",
