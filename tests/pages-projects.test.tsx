@@ -123,10 +123,9 @@ describe("ProjectsPage", () => {
     });
     expect(labels).toEqual(["Live site", "Code", "Team site"]);
     expect(within(items[2] as HTMLElement).queryByRole("link")).toBeNull(); // CRC problems
-    expect(within(items[4] as HTMLElement).queryByRole("link")).toBeNull(); // Showdown AI
   });
 
-  it("links Atlantis and Robot firmware to their routes in the same tab, before the external link", () => {
+  it("links Atlantis, Robot firmware and ECHØ to their routes in the same tab, before the external link", () => {
     const { container } = renderPage();
     const items = container.querySelectorAll("ol > li");
     const cases: [number, string, string, string][] = [
@@ -151,7 +150,14 @@ describe("ProjectsPage", () => {
       "data-cursor-tag",
       "Rotate the robot",
     );
-    for (const idx of [0, 2, 4]) {
+    const echoLinks = items[4].querySelectorAll("a");
+    expect(echoLinks).toHaveLength(1);
+    expect(echoLinks[0]).toHaveTextContent("How it works");
+    expect(echoLinks[0]).toHaveAttribute("href", "/projects/echo/");
+    expect(echoLinks[0]).not.toHaveAttribute("target");
+    expect(echoLinks[0]).not.toHaveAttribute("rel");
+    expect(echoLinks[0]).toHaveAttribute("data-cursor-tag", "Read about ECHØ");
+    for (const idx of [0, 2]) {
       expect(projects.rows[idx].dive).toBeNull();
       expect(items[idx].querySelector('a:not([target="_blank"])')).toBeNull();
     }
@@ -161,7 +167,7 @@ describe("ProjectsPage", () => {
     renderPage();
     const link = screen.getByRole("link", { name: "Read the deep dive" });
     expect(link).toHaveAttribute("href", "/projects/facturo/");
-    expect(screen.getAllByRole("link")).toHaveLength(6);
+    expect(screen.getAllByRole("link")).toHaveLength(7);
   });
 
   it("gives the MAME row its mark, trigger and preview", () => {
@@ -180,7 +186,60 @@ describe("ProjectsPage", () => {
     expect(img).toHaveAttribute("alt", projects.rows[0].preview?.alt);
     for (let i = 1; i < items.length; i++) {
       expect(items[i].querySelector("[data-preview]")).toBeNull();
-      expect(items[i].querySelector("[data-mark]")).toBeNull();
+    }
+  });
+
+  it("gives the flagship, Atlantis, Robot firmware and ECHØ a pictogram, and MAME and CRC problems an org mark", () => {
+    const { container } = renderPage();
+    const lead = container.querySelector(
+      "[data-dive-source='/projects/facturo/']",
+    );
+    expect(lead).toHaveAttribute("data-tap-colour");
+    expect(lead?.querySelector("[data-mark]")).toBeNull();
+    expect(
+      lead?.querySelector("svg[data-glyph]")?.getAttribute("data-glyph"),
+    ).toBe("facturo");
+    const items = [...container.querySelectorAll("ol > li")];
+    expect(
+      items.map(
+        (li) =>
+          li.querySelector("svg[data-glyph]")?.getAttribute("data-glyph") ??
+          null,
+      ),
+    ).toEqual([null, "atlantis", null, "robot", "echo"]);
+    expect(
+      items.map(
+        (li) =>
+          li.querySelector("[data-mark]")?.getAttribute("data-mark") ?? null,
+      ),
+    ).toEqual(["mame", null, "crc", null, null]);
+    expect(projects.rows.map((r) => [r.mark, r.glyph])).toEqual([
+      ["mame", null],
+      [null, "atlantis"],
+      ["crc", null],
+      [null, "robot"],
+      [null, "echo"],
+    ]);
+    for (const el of [lead, ...items]) {
+      expect(el).toHaveAttribute("data-tap-colour");
+      expect(el?.querySelectorAll("svg[data-glyph], [data-mark]")).toHaveLength(
+        1,
+      );
+    }
+    for (const svg of container.querySelectorAll("svg[data-glyph]")) {
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg.querySelector("path")?.getAttribute("fill-rule")).toBe(
+        "evenodd",
+      );
+      expect(svg.getAttribute("viewBox")).toMatch(/^\d+ \d+ \d+ \d+$/);
+    }
+    for (const mark of container.querySelectorAll("[data-mark]")) {
+      expect(mark).toHaveAttribute("aria-hidden", "true");
+      const imgs = [...mark.querySelectorAll("img")];
+      expect(imgs).toHaveLength(2);
+      expect(imgs[0].getAttribute("src")).toMatch(/-mono/);
+      expect(imgs[1].getAttribute("src")).not.toMatch(/-mono/);
+      for (const img of imgs) expect(img).toHaveAttribute("alt", "");
     }
   });
 

@@ -120,6 +120,7 @@ const DEEP_DIVES = [
   "/projects/facturo/",
   "/projects/atlantis/",
   "/projects/robot/",
+  "/projects/echo/",
 ];
 
 for (const deepDive of DEEP_DIVES) {
@@ -152,6 +153,34 @@ for (const deepDive of DEEP_DIVES) {
     }
   });
 }
+
+test("/projects/echo/ has exactly the three approved external links", async ({
+  page,
+}) => {
+  await page.goto("/projects/echo/");
+  const hrefs = await page
+    .locator('main a[target="_blank"]')
+    .evaluateAll((els) => els.map((el) => el.getAttribute("href")));
+  expect(hrefs).toEqual([
+    "https://echo-codejam16.vercel.app",
+    "https://github.com/I-ala-Wilson/codejam16",
+    "https://devpost.com/software/codejam16",
+  ]);
+});
+
+// WCAG 2.2.2: without scripts the pause button stays hidden and the GIFs simply play.
+test("/projects/echo/ works without scripts: GIFs play, no pause button", async ({
+  page,
+}, testInfo) => {
+  test.skip(testInfo.project.name !== "chromium-nojs", "JS-off only");
+  await page.goto("/projects/echo/");
+  await expect(page.getByRole("button", { name: /animations/ })).toHaveCount(0);
+  const srcs = await page
+    .locator("main figure img[data-gif]")
+    .evaluateAll((els) => els.map((el) => el.getAttribute("src")));
+  expect(srcs).toHaveLength(3);
+  for (const src of srcs) expect(src).toMatch(/\.gif$/);
+});
 
 // PROOF-01 / PROOF-02 with JS off: the stills, links and fallbacks carry the page.
 test("/projects/atlantis/ works without scripts: poster, gallery and links, no Play button", async ({

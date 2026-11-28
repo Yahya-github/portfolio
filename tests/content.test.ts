@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { about } from "@/content/about";
 import { achievements } from "@/content/achievements";
 import { experience } from "@/content/experience";
+import { echo } from "@/content/echo";
 import { facturo } from "@/content/facturo";
 import { indexPage } from "@/content/index";
 import { notFound } from "@/content/not-found";
@@ -24,6 +25,7 @@ const ALL_CONTENT = {
   facturo,
   atlantis,
   robot,
+  echo,
   notFound,
 };
 
@@ -84,6 +86,26 @@ describe("achievements", () => {
     });
   });
 
+  it("lists six lines, the CodeJam 16 People First award last, linked to its Devpost with the team photo", () => {
+    expect(achievements.lines).toHaveLength(6);
+    expect(achievements.lines[5]).toMatchObject({
+      rank: "1st",
+      result: "McGill CodeJam 16, People First category",
+      href: "https://devpost.com/software/codejam16",
+      accentRank: false,
+      cursorTag: "See the Devpost",
+      preview: {
+        kind: "photo",
+        photo: "codejam-16-team",
+        alt: "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+        caption: [
+          "4 Braincells with two CodeJam organizers",
+          "Devpost, devpost.com",
+        ],
+      },
+    });
+  });
+
   it("accents exactly one rank", () => {
     expect(achievements.lines.filter((l) => l.accentRank)).toHaveLength(1);
   });
@@ -108,9 +130,10 @@ describe("links", () => {
 });
 
 describe("projects", () => {
-  it("lists five rows, MAME first, numbered 02.2 to 02.6", () => {
+  it("lists five rows, MAME first, ECHØ last, numbered 02.2 to 02.6", () => {
     expect(projects.rows).toHaveLength(5);
     expect(projects.rows[0].name).toBe("MAME Tool Rental");
+    expect(projects.rows[4].name).toBe("ECHØ");
     expect(projects.rows.map((r) => r.number)).toEqual([
       "02.2",
       "02.3",
@@ -182,5 +205,135 @@ describe("phase 6 content", () => {
     for (const item of facturo.links.items) {
       expect(item.href).toMatch(SAFE_HREF);
     }
+  });
+});
+
+describe("ECHØ copy guard", () => {
+  const echoRow = projects.rows.find((r) => r.name === "ECHØ");
+  const award = achievements.lines[5];
+  const scopes: Readonly<Record<string, string>> = {
+    "content/echo": JSON.stringify(echo),
+    "the Projects row": JSON.stringify(echoRow),
+    "the Achievements line": JSON.stringify(award),
+  };
+  // Numbers and claims the team repo does not back (see the plan's Sources table).
+  const BANNED: ReadonlyArray<readonly [string, RegExp]> = [
+    ["202 sessions", /\b202\b/],
+    ["a 3 m range", /\b3 m /],
+    ["45%", /45%/],
+    ["22%", /22%/],
+    ["66%", /66%/],
+    ["70%", /70%/],
+    ["71%", /71%/],
+    ["100 live trials", /100 (live )?trials/],
+    ["the volume and GPU-cap lessons", /200%|10 W|9x slower/],
+    ["77%", /77%/],
+    ["40 hours", /40 hours/],
+    ["stroke", /stroke/i],
+    ["eczema", /eczema/i],
+    ["Chrome", /chrome/i],
+    ["an unapproved URL", /http/i],
+    ["an em dash", /—/],
+  ];
+  // The live-trial figure (48 of 50 = 96%) is allowed on the ECHØ page only.
+  const ECHO_PAGE_ONLY: ReadonlyArray<readonly [string, RegExp]> = [
+    ["48 of 50", /48 of 50/],
+    ["96", /96/],
+  ];
+  // The three approved external links are the only URLs allowed.
+  const APPROVED_URLS = [
+    "https://echo-codejam16.vercel.app",
+    "https://github.com/I-ala-Wilson/codejam16",
+    "https://devpost.com/software/codejam16",
+  ];
+  const withoutApproved = (text: string): string =>
+    APPROVED_URLS.reduce((t, u) => t.split(u).join(""), text);
+
+  for (const [scope, text] of Object.entries(scopes)) {
+    for (const [label, pattern] of BANNED) {
+      it(`${scope} has no ${label}`, () => {
+        expect(withoutApproved(text)).not.toMatch(pattern);
+      });
+    }
+  }
+
+  for (const scope of ["the Projects row", "the Achievements line"]) {
+    for (const [label, pattern] of ECHO_PAGE_ONLY) {
+      it(`${scope} has no ${label}`, () => {
+        expect(scopes[scope]).not.toMatch(pattern);
+      });
+    }
+  }
+
+  it("gives the live-trial figure once, as 48 of 50 and 96%, with no 45% or 70% claim", () => {
+    const part = echo.sections.find((s) => s.id === "part");
+    expect(part).toBeDefined();
+    const text = JSON.stringify(part);
+    expect(text).toContain("it got 48 of 50 live trials right, 96%.");
+    expect(JSON.stringify(echo).match(/96/g)).toHaveLength(1);
+    expect(JSON.stringify(echo).match(/48 of 50/g)).toHaveLength(1);
+    expect(text).toContain("rolled it back");
+    expect(text).not.toMatch(/45%|22%|70%/);
+  });
+
+  it("states the training time and the test laptop as Yahya corrected them", () => {
+    const text = JSON.stringify(echo);
+    expect(text).toContain("Training the model took about 5 hours.");
+    expect(text).toContain("On my laptop, calibrated to it,");
+    // the old claims: a 3 minute retrain per new laptop, and the demo MacBook Pro as the test laptop
+    expect(text).not.toMatch(/3 minutes|retrain of|MacBook/);
+  });
+
+  it("keeps four sections, three with figures, and the dropped sentences off the page", () => {
+    expect(echo.sections.map((s) => s.id)).toEqual([
+      "how",
+      "apps",
+      "part",
+      "team",
+    ]);
+    const figured = echo.sections.filter((s) => "figure" in s);
+    expect(figured.map((s) => s.id)).toEqual(["how", "apps", "team"]);
+    const text = JSON.stringify(echo);
+    expect(text).not.toMatch(/PyTorch|epochs|Next: more data/);
+    expect(text).toContain("In one live test it caught 14 of 15 scratches.");
+    expect(text).not.toMatch(/our live tests/);
+  });
+
+  it("links to the three approved external pages, then back to Projects", () => {
+    expect(echo.links.items).toEqual([
+      {
+        label: "Live demo",
+        href: "https://echo-codejam16.vercel.app",
+        source: "Vercel",
+        external: true,
+      },
+      {
+        label: "Code",
+        href: "https://github.com/I-ala-Wilson/codejam16",
+        source: "GitHub, teammate's repo",
+        external: true,
+      },
+      {
+        label: "Devpost",
+        href: "https://devpost.com/software/codejam16",
+        source: "devpost.com",
+        external: true,
+      },
+      {
+        label: "Back to Projects",
+        href: "/projects/",
+        source: null,
+        external: false,
+      },
+    ]);
+  });
+
+  it("opens the row in the same tab with no external link", () => {
+    expect(echoRow?.link).toBeNull();
+    expect(echoRow?.dive).toEqual({
+      label: "How it works",
+      href: "/projects/echo/",
+    });
+    expect(echoRow?.diveCursorTag).toBe("Read about ECHØ");
   });
 });

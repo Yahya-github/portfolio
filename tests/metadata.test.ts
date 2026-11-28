@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { atlantis } from "@/content/atlantis";
+import { echo } from "@/content/echo";
 import { robot } from "@/content/robot";
 import { facturo } from "@/content/facturo";
 import { sections, site } from "@/content/site";
@@ -135,6 +136,16 @@ describe("deepDiveMetadata", () => {
     expect(m.alternates).toEqual({ canonical: "/projects/robot/" });
   });
 
+  it("builds the ECHØ title, canonical and og:url", () => {
+    const m = deepDiveMetadata(echo);
+    expect(m.title).toBe("ECHØ, Yahya Hallani");
+    expect(m.alternates).toEqual({ canonical: "/projects/echo/" });
+    expect(m.openGraph).toMatchObject({
+      url: "/projects/echo/",
+      images: [SHARE_IMAGE],
+    });
+  });
+
   it("keeps the card and og:url", () => {
     expect(deepDiveMetadata(facturo).openGraph).toMatchObject({
       url: "/projects/facturo/",
@@ -173,6 +184,11 @@ describe("description length", () => {
   it("keeps the Facturo description between 50 and 160 characters", () => {
     expect(facturo.metaDescription.length).toBeGreaterThanOrEqual(MIN);
     expect(facturo.metaDescription.length).toBeLessThanOrEqual(MAX);
+  });
+
+  it("keeps the ECHØ description between 50 and 160 characters", () => {
+    expect(echo.metaDescription.length).toBeGreaterThanOrEqual(MIN);
+    expect(echo.metaDescription.length).toBeLessThanOrEqual(MAX);
   });
 
   it("keeps both Robot descriptions between 50 and 160 characters", () => {

@@ -59,6 +59,10 @@ The LinkedIn profile URL answers 999 to scripted requests (LinkedIn's bot wall).
 | photos/crc-2026-trophies-grey.jpg | Greyscale derivative | same | Greyscale, stripped |
 | photos/club-of-the-year-award.jpg | Club of the Year award on stage (Collège André-Grasset) | Image pasted by Yahya, 2026-11-07 | Metadata stripped |
 | photos/club-of-the-year-award-grey.jpg | Greyscale derivative | same | Greyscale, stripped |
+| photos/codejam-16-team.jpg | McGill CodeJam 16 team photo: 4 Braincells with two CodeJam organizers, in front of the ECHØ slide | Photo from Yahya's Downloads ("Team Codejam.jpg"), 2026-11-27 | Original JPEG, no EXIF (ICC profile only) |
+| photos/codejam-16-team-grey.jpg | Greyscale derivative | same | Greyscale, quality 90 |
+| echo/echo-push.png, echo-wave.png, echo-undo.png | ECHØ spectrograms (960x540) of Yahya's own recordings, takes t1, t9, t5 | Rendered by echo/render.py from codejam-16 `data/recordings/Yahya-github`; the pull take (t3) is left out, it came out as mostly noise | Generated images, no recording audio kept |
+| echo/care.gif, lock.gif, habit.gif (and capture-gifs.mjs) | ECHØ app loops for Care, Lock and Habit (480x240, 1-bit dithered, seamless, 20 fps, 5 to 11.5 s) | Recorded from the live scenes of the team's pitch site (codejam-16 `app/`, a teammate's artwork) with Playwright under a fake clock, one exact loop each; `capture-gifs.mjs` is the capture script (provenance only) | GIFs are copied as-is by `build-media.mjs` so they stay animated; each gets a lossless webp poster from one frame (Care 130, Lock 20, Habit 0) |
 | photos/robot-cad-01.png | Onshape thumbnail of the robot CAD (600x340) | Onshape thumbnail API, anonymous link access | Metadata stripped |
 | photos/robot-cad-01-grey.png | Greyscale derivative | same | Greyscale, stripped |
 | screenshots/facturo-01-accueil.png | Facturo home (dashboard) | facturo-demo README, `docs/screenshots/01-accueil.webp` | Converted to PNG, stripped |

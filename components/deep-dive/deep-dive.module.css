@@ -89,6 +89,76 @@
   object-fit: contain;
 }
 
+/* ECHØ figures: <figure> with a shared <figcaption>. Row spans cols 3-12 under the text, wide sits beside it. */
+.figRow {
+  grid-column: 3 / 13;
+  margin-top: var(--space-xl);
+}
+
+.figWide {
+  grid-column: 7 / 13;
+}
+
+.figImages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: var(--grid-gutter);
+}
+
+.figImg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.figLabel {
+  display: block;
+  margin-top: var(--space-xs);
+}
+
+.figCaption {
+  margin-top: var(--space-md);
+}
+
+/* Pause animations: a small text button under the caption. The row is always there, so showing the button shifts nothing. */
+.figControl {
+  margin-top: var(--space-sm);
+  min-height: 24px;
+}
+
+.figToggle {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.figToggle:focus-visible,
+.figToggle:active {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .figToggle:hover {
+    color: var(--color-accent);
+  }
+}
+
+@media (pointer: coarse) {
+  .figControl,
+  .figToggle {
+    min-height: var(--hit-min);
+  }
+}
+
 .links {
   grid-column: 3 / 7;
 }
@@ -186,6 +256,19 @@
 
   .phone {
     width: 50%;
+  }
+
+  .figRow,
+  .figWide {
+    margin-top: var(--space-lg);
+  }
+
+  .figImages {
+    display: block;
+  }
+
+  .figImages li + li {
+    margin-top: var(--space-lg);
   }
 
   .text {

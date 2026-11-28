@@ -22,7 +22,8 @@ export type ProofPhoto =
   | "diro-hackathon-2026-award"
   | "game-competition-2026-team"
   | "club-of-the-year-award"
-  | "crc-2026-trophies";
+  | "crc-2026-trophies"
+  | "codejam-16-team";
 
 export type FacturoFrame =
   | "facturo-01-accueil"
@@ -129,7 +130,10 @@ export interface ProjectRow {
   readonly name: string;
   readonly link: LabelledLink | null;
   readonly lines: readonly [string, string, string];
+  /** Organisation mark (mono at rest, true colours on hover). Rows with a pictogram use `glyph` instead. */
   readonly mark: MarkName | null;
+  /** The project's own flat pictogram (grey at rest, accent colour on hover). */
+  readonly glyph: DiveProject | null;
   readonly preview: {
     readonly image: "mame-05-admin-overview";
     readonly alt: string;
@@ -168,6 +172,7 @@ export interface ProjectsContent {
   readonly title: string;
   readonly flagship: {
     readonly name: string;
+    readonly glyph: DiveProject;
     readonly lines: readonly [string, string];
     readonly imageAlt: string;
     readonly deepDive: LabelledLink;
@@ -271,6 +276,62 @@ export interface FacturoDeepDiveContent {
   readonly backLabel: string;
 }
 
+/** Manifest keys the ECHØ page may show. */
+export type EchoMediaKey =
+  | "echo/echo-push"
+  | "echo/echo-wave"
+  | "echo/echo-undo"
+  | "echo/echo-care"
+  | "echo/echo-lock"
+  | "echo/echo-habit"
+  | "echo/echo-care-poster"
+  | "echo/echo-lock-poster"
+  | "echo/echo-habit-poster"
+  | "achievements/codejam-16-team";
+
+export interface EchoImage {
+  /** An animated GIF when `poster` is set, otherwise a still. */
+  readonly media: EchoMediaKey;
+  /** Static frame for reduced motion and the pause button. */
+  readonly poster?: EchoMediaKey;
+  readonly alt: string;
+  /** Short visible word under the image, real HTML text. Null when there is none. */
+  readonly label: string | null;
+}
+
+/** One <figure>: its images share one <figcaption>. */
+export interface EchoFigure {
+  readonly layout: "row" | "wide";
+  readonly images: readonly EchoImage[];
+  readonly caption: string;
+  /** Labels of the pause/play button; present when the figure holds animations (WCAG 2.2.2). */
+  readonly pause?: { readonly pause: string; readonly play: string };
+}
+
+export interface EchoSection {
+  readonly id: string;
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+  readonly figure?: EchoFigure;
+}
+
+/** ECHØ deep dive: the Facturo layout with ruled sections and typed figures. */
+export interface EchoDeepDiveContent {
+  readonly route: "/projects/echo/";
+  readonly title: string;
+  readonly headerLabel: string;
+  readonly metaTitle: string;
+  readonly metaDescription: string;
+  readonly lead: string;
+  readonly meta: readonly [string, string, string];
+  readonly sections: readonly EchoSection[];
+  readonly links: {
+    readonly heading: string;
+    readonly items: readonly DeepDiveLink[];
+  };
+  readonly backLabel: string;
+}
+
 export type ProofClearance = "pending" | "cleared" | "withheld";
 
 export interface ProofGate {
@@ -281,7 +342,7 @@ export interface ProofGate {
   readonly robot: { readonly clearance: ProofClearance };
 }
 
-export type DiveProject = "facturo" | "atlantis" | "robot";
+export type DiveProject = "facturo" | "atlantis" | "robot" | "echo";
 
 export interface AtlantisBuild {
   readonly version: string;

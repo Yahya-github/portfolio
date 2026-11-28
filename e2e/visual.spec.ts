@@ -19,6 +19,7 @@ const ROUTES = [
   { name: "facturo-deep-dive", route: "/projects/facturo/" },
   { name: "atlantis", route: "/projects/atlantis/" },
   { name: "robot", route: "/projects/robot/" },
+  { name: "echo", route: "/projects/echo/" },
   { name: "not-found", route: "/this-page-does-not-exist/" },
 ];
 
@@ -38,7 +39,11 @@ async function settle(page: Page): Promise<void> {
     await Promise.all(
       Array.from(live).map((img) => {
         const el = img as HTMLImageElement;
-        return el.complete
+        // A lazy image below the first screen may never load before the shot; do not wait for it.
+        const isBelowFold =
+          el.loading === "lazy" &&
+          el.getBoundingClientRect().top > window.innerHeight;
+        return el.complete || isBelowFold
           ? undefined
           : new Promise((r) => {
               el.onload = el.onerror = () => r(undefined);

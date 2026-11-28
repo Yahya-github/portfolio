@@ -70,7 +70,7 @@ export const sections = [
     name: "Projects",
     title: "Projects, Yahya Hallani",
     description:
-      "Facturo, a local-first invoicing app with more than 700 tests, plus MAME Tool Rental, Atlantis, CRC problems, robot firmware and Showdown AI.",
+      "Facturo, a local-first invoicing app with more than 700 tests, plus MAME Tool Rental, Atlantis, CRC problems, robot firmware and ECHØ.",
   },
   {
     slug: "experience",

@@ -10,7 +10,7 @@ const NAMES = [
   "Atlantis",
   "CRC problems",
   "Robot firmware",
-  "Showdown AI",
+  "ECHØ",
 ];
 
 const opacityOf = (loc: Locator): Promise<string> =>

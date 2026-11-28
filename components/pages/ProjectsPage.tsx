@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { OrgMark } from "@/components/media/OrgMark";
 import { ProofPreview } from "@/components/media/ProofPreview";
 import { Heading, PageTitle } from "@/components/pages/Heading";
+import { ProjectGlyph } from "@/components/pages/ProjectGlyph";
 import type { PageProps } from "@/components/pages/types";
 import { projects } from "@/content/projects";
 import { displayFitStyle } from "@/lib/display-fit";
@@ -28,16 +29,22 @@ export function ProjectsPage({ isCurrent }: PageProps) {
       <div
         className={`dive-surface-facturo ${styles.lead}`}
         data-dive-source={projects.flagship.deepDive.href}
+        data-tap-colour=""
       >
         <Walkthrough isCurrent={isCurrent} />
-        <Heading offset={1} className={`t-display ${styles.name}`}>
-          <span
-            style={displayFitStyle(projects.flagship.name) as CSSProperties}
-            className={`dive-title-facturo ${styles.nameWord}`}
-          >
-            {projects.flagship.name}
+        <div className={styles.nameRow}>
+          <Heading offset={1} className={`t-display ${styles.name}`}>
+            <span
+              style={displayFitStyle(projects.flagship.name) as CSSProperties}
+              className={`dive-title-facturo ${styles.nameWord}`}
+            >
+              {projects.flagship.name}
+            </span>
+          </Heading>
+          <span className={styles.leadMark}>
+            <ProjectGlyph project={projects.flagship.glyph} />
           </span>
-        </Heading>
+        </div>
         <p className={`t-body ${styles.leadLine}`}>
           {projects.flagship.lines[0]}
         </p>
@@ -62,7 +69,7 @@ export function ProjectsPage({ isCurrent }: PageProps) {
               }
               data-dive-source={r.dive?.href}
               data-preview-item={r.preview ? "" : undefined}
-              data-tap-colour={r.mark ? "" : undefined}
+              data-tap-colour=""
             >
               <div className={styles.head}>
                 <span className="t-label c-dim tnum">{r.number}</span>
@@ -74,7 +81,11 @@ export function ProjectsPage({ isCurrent }: PageProps) {
                 >
                   {r.name}
                 </Heading>
-                {r.mark ? (
+                {r.glyph ? (
+                  <span className={styles.mark}>
+                    <ProjectGlyph project={r.glyph} />
+                  </span>
+                ) : r.mark ? (
                   <span className={styles.mark}>
                     <OrgMark name={r.mark} eager={isCurrent} />
                   </span>

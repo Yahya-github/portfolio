@@ -78,5 +78,22 @@ export const achievements = {
       },
       cursorTag: "See the post",
     },
+    {
+      rank: "1st",
+      result: "McGill CodeJam 16, People First category",
+      detail: "With ECHØ, a laptop that works as a sonar, November 2026",
+      href: "https://devpost.com/software/codejam16",
+      accentRank: false,
+      preview: {
+        kind: "photo",
+        photo: "codejam-16-team",
+        alt: "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+        caption: [
+          "4 Braincells with two CodeJam organizers",
+          "Devpost, devpost.com",
+        ],
+      },
+      cursorTag: "See the Devpost",
+    },
   ],
 } as const satisfies AchievementsContent;

@@ -53,6 +53,7 @@ for (const route of [
   "/projects/facturo/",
   "/projects/atlantis/",
   "/projects/robot/",
+  "/projects/echo/",
 ]) {
   test(`${route} runs under the production CSP with zero violations`, async ({
     page,

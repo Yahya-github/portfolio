@@ -37,7 +37,7 @@ for (const viewport of [
       page,
     }) => {
       const items = page.locator(ITEMS);
-      await expect(items).toHaveCount(5);
+      await expect(items).toHaveCount(6);
       await expect(items.first()).toContainText("75/75");
       await expect(items.first()).toContainText(
         "Canadian Computing Competition, perfect score",
@@ -52,7 +52,7 @@ for (const viewport of [
             return `${s.fontSize}/${s.fontWeight}`;
           });
       const first = await styleOf(0);
-      for (let i = 1; i < 5; i++) expect(await styleOf(i)).toBe(first);
+      for (let i = 1; i < 6; i++) expect(await styleOf(i)).toBe(first);
     });
 
     test("hover shows the colour preview inside the viewport", async ({
@@ -120,12 +120,34 @@ for (const viewport of [
       await expect.poll(() => opacityOf(figure)).toBe("1");
     });
 
+    test("the CodeJam 16 line links to the Devpost and previews the team photo", async ({
+      page,
+    }) => {
+      const line = page.locator(ITEMS).nth(5).locator("a");
+      await expect(line).toHaveAttribute(
+        "href",
+        "https://devpost.com/software/codejam16",
+      );
+      await expect(line).toHaveAttribute("target", "_blank");
+      await expect(line).toHaveAttribute("data-cursor-tag", "See the Devpost");
+      await hoverLine(page, 5);
+      const figure = figureOf(page, 5);
+      await expect.poll(() => opacityOf(figure)).toBe("1");
+      await expect(figure.locator("img")).toHaveAttribute(
+        "alt",
+        "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+      );
+      await expect(figure).toContainText(
+        "4 Braincells with two CodeJam organizers",
+      );
+    });
+
     test("links open in a new tab, the 75/75 line is focusable but not a link", async ({
       page,
     }) => {
       const links = page.locator(`${ITEMS} a`);
-      await expect(links).toHaveCount(4);
-      for (let i = 0; i < 4; i++) {
+      await expect(links).toHaveCount(5);
+      for (let i = 0; i < 5; i++) {
         await expect(links.nth(i)).toHaveAttribute("target", "_blank");
         await expect(links.nth(i)).toHaveAttribute(
           "rel",
@@ -171,8 +193,8 @@ test.describe("touch phone", () => {
         .evaluate((el) => (el as HTMLImageElement).currentSrc);
       expect(src).toContain("-grey");
     }
-    await expect(
-      page.locator(`${ITEMS} figure[data-preview-text]`),
-    ).toBeHidden();
+    const textPreviews = page.locator(`${ITEMS} figure[data-preview-text]`);
+    await expect(textPreviews).toHaveCount(1); // 75/75 only
+    for (const fig of await textPreviews.all()) await expect(fig).toBeHidden();
   });
 });

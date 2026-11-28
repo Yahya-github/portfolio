@@ -23,6 +23,7 @@ const ROUTES = [
   "/projects/facturo/",
   "/projects/atlantis/",
   "/projects/robot/",
+  "/projects/echo/",
   "/this-page-does-not-exist/",
 ];
 

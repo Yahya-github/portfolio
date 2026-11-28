@@ -16,6 +16,25 @@ export const media = {
       height: 216,
     },
   ],
+  "achievements/codejam-16-team": [
+    {
+      src: "/media/achievements/codejam-16-team-480.webp",
+      width: 480,
+      height: 360,
+    },
+    {
+      src: "/media/achievements/codejam-16-team-960.webp",
+      width: 960,
+      height: 721,
+    },
+  ],
+  "achievements/codejam-16-team-grey": [
+    {
+      src: "/media/achievements/codejam-16-team-grey-320.webp",
+      width: 320,
+      height: 241,
+    },
+  ],
   "achievements/crc-2026-trophies": [
     {
       src: "/media/achievements/crc-2026-trophies-480.webp",
@@ -138,6 +157,84 @@ export const media = {
       src: "/media/atlantis/atlantis-03-grey-1280.webp",
       width: 1280,
       height: 720,
+    },
+  ],
+  "echo/echo-care": [
+    {
+      src: "/media/echo/echo-care.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-care-poster": [
+    {
+      src: "/media/echo/echo-care-poster-480.webp",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-habit": [
+    {
+      src: "/media/echo/echo-habit.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-habit-poster": [
+    {
+      src: "/media/echo/echo-habit-poster-480.webp",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-lock": [
+    {
+      src: "/media/echo/echo-lock.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-lock-poster": [
+    {
+      src: "/media/echo/echo-lock-poster-480.webp",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-push": [
+    {
+      src: "/media/echo/echo-push-480.webp",
+      width: 480,
+      height: 270,
+    },
+    {
+      src: "/media/echo/echo-push-960.webp",
+      width: 960,
+      height: 540,
+    },
+  ],
+  "echo/echo-undo": [
+    {
+      src: "/media/echo/echo-undo-480.webp",
+      width: 480,
+      height: 270,
+    },
+    {
+      src: "/media/echo/echo-undo-960.webp",
+      width: 960,
+      height: 540,
+    },
+  ],
+  "echo/echo-wave": [
+    {
+      src: "/media/echo/echo-wave-480.webp",
+      width: 480,
+      height: 270,
+    },
+    {
+      src: "/media/echo/echo-wave-960.webp",
+      width: 960,
+      height: 540,
     },
   ],
   "facturo/facturo-01-accueil": [

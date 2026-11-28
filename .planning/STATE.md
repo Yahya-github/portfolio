@@ -28,7 +28,7 @@ See: .planning/PROJECT.md (updated 2026-11-06)
 Phase: 08 (interactive-proof) — EXECUTING
 Plan: 1 of 17
 Status: Executing Phase 08
-Last activity: 2026-11-13 -- Phase 08 execution started
+Last activity: 2026-11-27 - Completed quick task 261127-ld8: ECHØ project page and CodeJam 16 award
 
 Progress: [██████████] 98%
 
@@ -120,6 +120,13 @@ Recent decisions affecting current work:
 - Font decided (Instrument Sans 700, wdth 75 display, plan 05); every Display word fits incl. "Achievements" on a 390px phone; poster is height-bound at 1366x768
 - Phase 4 needs real devices: Mac trackpad, Magic Mouse, Windows wheel, Linux touchpad, iPhone (Safari and LinkedIn in-app browser), Android
 - The canonical policy for six routes that each contain all content is still to decide (Phase 3/7)
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261115-m0i | SEO: make yahya-hallani.dev appear for the name "Yahya Hallani" | 2026-11-15 | 41b4ed8 | [261115-m0i-seo-make-site-appear-for-yahya-hallani-s](./quick/261115-m0i-seo-make-site-appear-for-yahya-hallani-s/) |
+| 261127-ld8 | Add McGill CodeJam 16 project (ECHØ) page and People First award; drop Showdown AI row | 2026-11-27 | 16ed610 | [261127-ld8-add-mcgill-codejam-16-project-echo-and-p](./quick/261127-ld8-add-mcgill-codejam-16-project-echo-and-p/) |
 
 ## Deferred Items
 

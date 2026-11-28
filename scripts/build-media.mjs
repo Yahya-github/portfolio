@@ -27,8 +27,21 @@ const ACHIEVEMENT_NAMES = [
   "crc-2026-trophies",
   "diro-hackathon-2026-award",
   "game-competition-2026-team",
+  "codejam-16-team",
 ];
-const PROJECT_PAGE_PHOTOS = ["crc-2026-trophies", "game-competition-2026-team"];
+const PROJECT_PAGE_PHOTOS = [
+  "crc-2026-trophies",
+  "game-competition-2026-team",
+  "codejam-16-team",
+];
+const ECHO_SPECTROGRAMS = ["push", "wave", "undo"];
+// 1-bit dithered scene loops from the team's pitch site (docs/material/echo/capture-gifs.mjs). The GIFs are copied as-is so they stay animated;
+// each gets a static lossless poster from one representative frame for reduced motion and the pause button.
+const ECHO_GIFS = [
+  { name: "care", posterFrame: 130 }, // the phone shows HELP
+  { name: "lock", posterFrame: 20 }, // UNLOCKED over the video page
+  { name: "habit", posterFrame: 0 }, // the "Hands down for a moment." note
+];
 const FACTURO_FRAMES = [
   "01-accueil",
   "02-historique",
@@ -45,7 +58,7 @@ const ATLANTIS_FRAMES = ["01", "02", "03"];
 const PNG_MARKS = ["gdg", "icpc", "mame", "mcgill-robotics", "mercor"];
 const SVG_MARKS = ["crc", "facturo"];
 
-/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean}[]} */
+/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean,page?:number,gif?:boolean}[]} */
 const JOBS = [];
 for (const n of ACHIEVEMENT_NAMES) {
   JOBS.push({
@@ -57,7 +70,7 @@ for (const n of ACHIEVEMENT_NAMES) {
   JOBS.push({
     key: `achievements/${n}`,
     input: `photos/${n}.jpg`,
-    // the two project-page photos (team, trophies) also render in colour at 25vw on desktop
+    // the project-page photos (team, trophies, CodeJam team) also render in colour at 25vw on desktop
     widths: PROJECT_PAGE_PHOTOS.includes(n) ? [480, 960] : [480],
     quality: 78,
   });
@@ -98,6 +111,25 @@ for (const n of ATLANTIS_FRAMES) {
       quality: 82,
     });
   }
+}
+// spectrograms rendered by docs/material/echo/render.py from the author's own recordings
+for (const n of ECHO_SPECTROGRAMS) {
+  JOBS.push({
+    key: `echo/echo-${n}`,
+    input: `echo/echo-${n}.png`,
+    widths: [480, 960],
+    quality: 78,
+  });
+}
+for (const { name, posterFrame } of ECHO_GIFS) {
+  JOBS.push({ key: `echo/echo-${name}`, input: `echo/${name}.gif`, gif: true });
+  JOBS.push({
+    key: `echo/echo-${name}-poster`,
+    input: `echo/${name}.gif`,
+    page: posterFrame,
+    widths: ["native"],
+    lossless: true,
+  });
 }
 // rendered by scripts/render-robot-still.mjs (pnpm model:still) from the viewer's own start pose
 for (const suffix of ["-grey", ""]) {
@@ -159,7 +191,7 @@ async function buildRaster(job, input, group, name, produced) {
     const out = `${OUT}/${group}/${name}-${width}.webp`;
     produced.add(out);
     mkdirSync(dirname(out), { recursive: true });
-    const info = await sharp(input)
+    const info = await sharp(input, job.page ? { page: job.page } : {})
       .rotate()
       .resize({ width, withoutEnlargement: true })
       .webp(
@@ -177,6 +209,24 @@ async function buildRaster(job, input, group, name, produced) {
     });
   }
   return variants;
+}
+
+function buildGif(input, group, name, produced) {
+  const out = `${OUT}/${group}/${name}.gif`;
+  produced.add(out);
+  mkdirSync(dirname(out), { recursive: true });
+  copyFileSync(input, out);
+  const kb = statSync(out).size / BYTES_PER_KB;
+  if (kb > MAX_FILE_KB) fail(`over budget: ${out} ${kb.toFixed(1)}`);
+  return sharp(input)
+    .metadata()
+    .then((m) => [
+      {
+        src: `/media/${group}/${name}.gif`,
+        width: m.width,
+        height: m.pageHeight ?? m.height,
+      },
+    ]);
 }
 
 function buildSvg(input, group, name, produced) {
@@ -214,7 +264,9 @@ for (const job of JOBS) {
   const name = rest.join("/");
   const variants = job.svg
     ? buildSvg(input, group, name, produced)
-    : await buildRaster(job, input, group, name, produced);
+    : job.gif
+      ? await buildGif(input, group, name, produced)
+      : await buildRaster(job, input, group, name, produced);
   manifest[job.key] = variants.sort((a, b) => a.width - b.width);
 }
 

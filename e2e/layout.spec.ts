@@ -151,8 +151,14 @@ for (const s of sections) {
   }) => {
     await open(page, s.route, VIEWPORTS.desktop);
     // The only svg allowed is the intentional aria-hidden quarter-rings device on /about/ (D-05).
+    // The aria-hidden project pictograms (data-glyph) belong to /projects/ only.
     await expect(
-      page.locator("svg:not([data-quarter-rings]):not([data-say-hi-spiral])"),
+      page.locator(
+        "svg:not([data-quarter-rings]):not([data-say-hi-spiral]):not([data-glyph])",
+      ),
+    ).toHaveCount(0);
+    await expect(
+      page.locator("svg[data-glyph]:not(#page-projects svg)"),
     ).toHaveCount(0);
     // Plus the aria-hidden say-hi spiral (06-16): its defs svg and 22 word svgs, inside #page-say-hi only
     // (every page is in the DOM on every route, like the quarter rings).
