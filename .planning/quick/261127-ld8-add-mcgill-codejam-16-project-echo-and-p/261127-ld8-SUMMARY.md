@@ -159,12 +159,33 @@ Request: put the team photo on the award and link it to the Devpost; the ECHØ p
 | d5fbf69 | CodeJam 16 award: team photo preview and Devpost link, tests, last-line preview fix, Tab budget |
 | c3c3083 | ECHØ page: typed figures, eight sections, "In one live test", tests |
 | e1d637c | Refreshed `echo-1440x900` baseline; visual `settle()` skips lazy images below the fold |
+| ed5b14b | Care, Lock and Habit pictures from the team's pitch site, as webp |
+| f4459e7 | ECHØ page cut to four sections (how, apps, part, team), three with media |
+| 0b67559 | Refreshed `echo-1366x768`, `echo-1440x900` and `echo-390x844` baselines |
 
 - Team photo: from the user's Downloads (`Team Codejam.jpg`, 1710x1284), copied to `docs/material/photos/codejam-16-team.jpg` (no EXIF, ICC only; the Downloads file is untouched). Greyscale twin made like the others (single-channel JPEG, quality 90). The photo is already 4:3, the same as the preview crop (`aspect-ratio: 4 / 3`, `object-fit: cover`), so nothing is cropped and all six people are in frame (checked on the 320 grey webp). Outputs: grey 320 (6.7 kB), colour 480 (15 kB) and 960 (42 kB).
 - Award line: href `https://devpost.com/software/codejam16` (new tab, `rel="noopener noreferrer"`), cursor tag "See the Devpost", photo preview with the requested alt and caption. Achievements now has five external links and one text preview (75/75).
 - Spectrograms: `docs/material/echo/echo-{push,wave,undo}.png` rendered by `render.py` from `data/recordings/Yahya-github` takes t1 (push), t9 (wave) and t5 (undo), second rep of each. The pull take (t3) was left out because it came out as mostly noise. Webp at 480 and 960 (6 to 18 kB each).
 - ECHØ page: types `EchoImage`, `EchoFigure` and `EchoSection.figure`; each figure is a `<figure>` with a `<figcaption>`, real alt, width/height and lazy loading. How it works holds the three spectrograms in one figure (one shared caption, visible Push/Wave/Undo labels as HTML text; three across under the text on desktop, stacked on a phone). Team holds the colour photo beside the text. No new JS (measure:js passes, `/projects/echo/` 137.5 kB gzip, 6 files).
-- Density: "No camera" merged into "How it works" as a third and fourth paragraph with the same two sentences (8 sections plus Links). "In our live tests" is now "In one live test". No other sentence or number changed.
+- Density (first pass, superseded by "Second pass: four sections" below): "No camera" merged into "How it works" as a third and fourth paragraph with the same two sentences (8 sections plus Links). "In our live tests" is now "In one live test". No other sentence or number changed.
+
+### Second pass: four sections
+
+The user found the page still had too many sections ("I would rather few sections with media and relevant and interesting info"). `content/echo.ts` now has four sections plus Links, using the coordinator's exact copy:
+
+1. `how` "How it works": spectrogram figure unchanged; the camera/privacy and model sentences are merged in.
+2. `apps` "Three apps, one sonar": new row figure (Care, Lock, Habit labels, caption "Care, Lock and Habit, from our pitch site."), Habit line ends "In one live test it caught 14 of 15 scratches."
+3. `part` "My part": no figure; carries the 147 takes, the 3 minute retrain, "over 70%" and the lessons.
+4. `team` "Team": team photo figure unchanged; the AI agents paragraph is merged in.
+
+Dropped on purpose: "Trained in PyTorch for 30 epochs", the "Next: more data..." sentence and the separate Honest numbers, Model, Agents, No camera and Learned sections. The page has 3 figures and 7 images (3 + 3 + 1).
+
+- Sources: `home-care3d-help.png`, `home-lock3d-unlocked.png` and `home-habit3d-scratch.png` (840x500, 1-bit dithered scene renders) were made by a teammate for the team's pitch site. They were copied read-only from codejam-16 `pitch/screenshots/` into `docs/material/echo/` (provenance row in `docs/material/links.md`). `build-media.mjs` crops all three with one 711x400 box (left 60, top 100) to remove the clipped text at the top left; I checked each result and nothing of the subject is cut except a few pixels of the lock's grey block on the left and the laptop edge on the habit picture.
+- Format: lossless webp at the native 711 px width only, 1.6 to 3.3 kB each. A 480 px lossless resample was 23 to 41 kB and blurrier (resampling a 1-bit dither), and lossy webp would smear the dither, so no second width. Nothing was raised past `MAX_FILE_KB`.
+- Alts were checked against the crops and changed from the suggested text: Care says "a person lying in a bed" (no hospital is visible), Lock says "a screen ... over a video page with a play button" (a laptop is not clearly visible at full size), Habit says "two crossed arms with a hand reaching down, and a laptop at the right edge" (scratching is not clearly visible).
+- Types: `EchoMediaKey` gained `echo/echo-care`, `echo/echo-lock` and `echo/echo-habit`; `EchoSection.figure` was already allowed on any section. The component and CSS needed no change: the row figure renders the same for the apps as for the spectrograms.
+- Tests: `tests/deep-dive.test.tsx`, `tests/content.test.ts` (copy guard: "over 70%" is now checked in `part`; a four-section test) and `e2e/echo.spec.ts` (3 figures, 7 images, labels and captions, both rows side by side on desktop and stacked on a phone).
+- Results: typecheck, lint and format:check clean; `pnpm test` 65 files, 988 passed; build ok; `measure:js` exit 0 (`/projects/echo/` 137.5 kB gzip, unchanged); chromium, chromium-nojs, chromium-phone and chromium-touch projects 585 passed, 0 failed, 5 skipped; visual project in the CI image 55 passed after refreshing three ECHØ baselines, and 55 passed again without `--update-snapshots`.
 
 ### Deviations (follow-up)
 
@@ -188,7 +209,8 @@ Request: put the team photo on the award and link it to the Devpost; the ECHØ p
 
 1. The team photo includes two CodeJam organizers, not just the team. One has a partly visible name on a sweatshirt (not readable at web size, but you should know). The other wears a CodeJam 16 t-shirt. A lanyard badge also shows ("Exec").
 2. The slide in the photo says "Human First" while the site says "People First".
-3. The Habit "14 of 15" comes from the pitch docs and the code comment in `app/src/habit/HabitWatch.tsx`, which records a single test. That same comment also records 5 false nudges in 2 minutes of typing in that test; this is not shown on the page.
+3. The three app pictures are a teammate's pitch-site art used with the team's work; you may want to confirm with the team that it can go on your page.
+4. The Habit "14 of 15" comes from the pitch docs and the code comment in `app/src/habit/HabitWatch.tsx`, which records a single test. That same comment also records 5 false nudges in 2 minutes of typing in that test; this is not shown on the page.
 
 ## Self-Check: PASSED
 
