@@ -244,3 +244,24 @@ User corrections, quoted: "a new laptop means a retrain of about 3 minutes on on
 - `part` paragraph 2 now reads: "Every laptop handles ultrasound differently, so the sonar has to be calibrated to each one. Training the model took about 5 hours. On my laptop, calibrated to it, it got 48 of 50 live trials right, 96%." The 3 minute retrain claim and the demo MacBook Pro attribution are removed. (The codejam repo's ml/README.md and DEVPOST.md still say a calibration retrain of about 3 minutes; Yahya's statement overrides them.)
 - New guard in tests/content.test.ts: the page must contain the 5 hours and "On my laptop" sentences and must not contain "3 minutes", "retrain of" or "MacBook".
 - The 3 minute retrain row in the Sources table above is superseded and must not be reused.
+
+## Fifth pass: project logos
+
+The user asked: "Also add a logo next to each project with their respective logo and the color appears when you hover over the project".
+
+| Hash | What |
+|------|------|
+| e17d9f7 | Atlantis and ECHØ marks in the media pipeline (sources, `build-media.mjs`, manifest, provenance rows) |
+| c54e0c2 | Logo next to every project on the Projects page, tests |
+| 860532d | Refreshed Projects baselines |
+
+- Wiring: `MarkName` gains `atlantis` and `echo`; `projects.flagship.mark` is `"facturo"`; the rows are mame, atlantis, crc, crc, echo. `ProjectsPage` renders `OrgMark` for the flagship (next to the big name, in a flex row; `data-tap-colour` is now on the whole lead block) and every row carries `data-tap-colour`. The existing mechanism does the rest: mono layer at rest, colour layer on fine-pointer hover (CSS) or touch tap (the `toggles` feature sets `data-colour`). Marks stay decorative (`aria-hidden`, empty alt). No copy changed.
+- Flagship mark: sized to half the display size (`calc(var(--text-display) * 0.5)`) so it sits at the name's scale rather than the 28 px row size. The walkthrough, the `dive-surface-facturo` surface and the display-fit title are unchanged (the title still has its own fitted font size; only its margin moved to the new wrapper). On phones the mark sits beside the name without overflow (scrollWidth equals clientWidth at 390 and 320).
+- Sources: Atlantis = the game's own icon, `assets/icon.png` (128x128) in the user's Atlantis repo (`/home/atlas/dev/forks/atlantis`), resized to 96 px as `atlantis-mark.png`. The icon is an opaque square, so the usual "flat #8e8e8e, same alpha" mono recipe would give a blank grey square; `atlantis-mark-mono.png` instead remaps its greyscale into the dim range (background #8e8e8e, the "A" darker, same alpha). ECHØ = the project's own violet laptop pictogram: `ECHO_PATH` from `components/deep-dive/ProjectMark.tsx` exported as `echo-mark.svg` (fill #c08ef2, tight viewBox `24 60 352 280`, no CSS variables or references) and `echo-mark-mono.svg` (#8e8e8e, the tone of the other SVG monos). CRC (both CRC rows), Facturo and MAME reuse the existing marks.
+- Layout: the longest head, "Robot firmware" with "3D model", "Team site" and the mark, needs 391 px with the default gaps; the rows column is 376 px at 1280x720 (405 px at 1366), so it wrapped at 1280 (the links dropped under the name). In a `min-width: 821px and max-width: 1349px` band the head gap is now 4 px, the link gap 12 px and the row mark 24 px tall, which makes it 372 px and keeps one line. At 1366 and up the default gaps fit. Checked heads at 1280x720, 1366x768 and 1440x900 (all one line, inside the column) and the phone widths (the links group wraps under the name as before).
+- Tests: `tests/pages-projects.test.tsx` (the "no other row has a mark" assertion is replaced by flagship plus five rows with mono and colour layers, `aria-hidden`, empty alts), and new `e2e/projects-marks.spec.ts` (six marks with the expected names, mono at rest, hover turns the colour layer opaque while the mono layer stays, one-line heads at 1280, 1366 and 1440, touch tap toggles `data-colour`).
+- Results: typecheck, lint, format:check clean; `pnpm test` 65 files, 1000 passed; build ok; `measure:js` exits 0 (`/projects/` 146.7 kB gzip, unchanged); chromium, chromium-nojs, chromium-phone and chromium-touch 593 passed, 1 failed, 6 skipped. The failure is `letters-glide.spec.ts` "the glide shares the track's start and ends under a second", which fails the same way (letter and track frame offset of 3) on commit 607f936 without any of this pass's changes, so it is not caused by the logos. Visual project in the CI image: Projects 1366x768, 1440x900 and 320x568 plus four Projects state baselines refreshed (7 files), then 55 passed without `--update-snapshots`.
+
+### Open confirmations (fifth pass)
+
+6. The CRC mark is used for both CRC rows (CRC problems and Robot firmware), so they look identical; the Atlantis "A" is the game's own app icon. You can swap either for something else.
