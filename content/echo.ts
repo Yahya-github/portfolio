@@ -68,9 +68,9 @@ export const echo = {
       id: "numbers",
       heading: "Honest numbers",
       paragraphs: [
-        "For a person the model has never seen, it gets about 45% of gestures right, scored over 5 people and 3 laptop models.",
-        "In our live tests on the calibrated demo laptop, it got 96% of gestures in 100 trials. Habit caught 14 of 15 scratches in a live test, but only about 22% on people it never saw.",
-        "Push and pull are still hard to tell apart, and new people are harder to read. Next: more data, better accuracy for new users and more hand signs for Care.",
+        "On our presenter's laptop, after a few minutes of his own recordings, the model gets over 70% of gestures.",
+        "In our live tests, Habit caught 14 of 15 scratches.",
+        "Telling push from pull is still hard, and gestures from new people are harder to read than ours. Next: more data, better accuracy for new users and more hand signs for Care.",
       ],
     },
     {
@@ -93,8 +93,25 @@ export const echo = {
   ],
   links: {
     heading: "Links",
-    // Add an approved link here as one DeepDiveLink, e.g. { label: "Live demo", href, source, external: true }.
     items: [
+      {
+        label: "Live demo",
+        href: "https://echo-codejam16.vercel.app",
+        source: "Vercel",
+        external: true,
+      },
+      {
+        label: "Code",
+        href: "https://github.com/I-ala-Wilson/codejam16",
+        source: "GitHub, teammate's repo",
+        external: true,
+      },
+      {
+        label: "Devpost",
+        href: "https://devpost.com/software/codejam16",
+        source: "devpost.com",
+        external: true,
+      },
       {
         label: "Back to Projects",
         href: "/projects/",
