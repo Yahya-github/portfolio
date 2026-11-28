@@ -149,6 +149,47 @@ None. No placeholder text; the page is complete text-only content.
 
 None. No new network endpoints, scripts or external links.
 
+## Follow-up: media
+
+Request: put the team photo on the award and link it to the Devpost; the ECHØ page was dense and had no media.
+
+| Hash | What |
+|------|------|
+| e42a82d | Media sources and webp outputs (team photo, three spectrograms), `build-media.mjs` jobs, manifest, `docs/material/echo/render.py` |
+| d5fbf69 | CodeJam 16 award: team photo preview and Devpost link, tests, last-line preview fix, Tab budget |
+| c3c3083 | ECHØ page: typed figures, eight sections, "In one live test", tests |
+| e1d637c | Refreshed `echo-1440x900` baseline; visual `settle()` skips lazy images below the fold |
+
+- Team photo: from the user's Downloads (`Team Codejam.jpg`, 1710x1284), copied to `docs/material/photos/codejam-16-team.jpg` (no EXIF, ICC only; the Downloads file is untouched). Greyscale twin made like the others (single-channel JPEG, quality 90). The photo is already 4:3, the same as the preview crop (`aspect-ratio: 4 / 3`, `object-fit: cover`), so nothing is cropped and all six people are in frame (checked on the 320 grey webp). Outputs: grey 320 (6.7 kB), colour 480 (15 kB) and 960 (42 kB).
+- Award line: href `https://devpost.com/software/codejam16` (new tab, `rel="noopener noreferrer"`), cursor tag "See the Devpost", photo preview with the requested alt and caption. Achievements now has five external links and one text preview (75/75).
+- Spectrograms: `docs/material/echo/echo-{push,wave,undo}.png` rendered by `render.py` from `data/recordings/Yahya-github` takes t1 (push), t9 (wave) and t5 (undo), second rep of each. The pull take (t3) was left out because it came out as mostly noise. Webp at 480 and 960 (6 to 18 kB each).
+- ECHØ page: types `EchoImage`, `EchoFigure` and `EchoSection.figure`; each figure is a `<figure>` with a `<figcaption>`, real alt, width/height and lazy loading. How it works holds the three spectrograms in one figure (one shared caption, visible Push/Wave/Undo labels as HTML text; three across under the text on desktop, stacked on a phone). Team holds the colour photo beside the text. No new JS (measure:js passes, `/projects/echo/` 137.5 kB gzip, 6 files).
+- Density: "No camera" merged into "How it works" as a third and fourth paragraph with the same two sentences (8 sections plus Links). "In our live tests" is now "In one live test". No other sentence or number changed.
+
+### Deviations (follow-up)
+
+- [Rule 1] With the sixth Achievements line now a photo, its absolute hover preview (opacity 0 at rest) stretched the page below the list, so `/achievements/` scrolled at 1280x720 and 1366x768 (layout and pager-overflow specs failed). Fixed in `achievements-page.module.css`: on hover desktops the last line's preview is anchored to the bottom and grows upward (`.item:last-child .preview`). The existing JS nudge still keeps it inside the viewport.
+- [Rule 1] `pager-a11y` "letters are never inert during the glide" Tabbed at most 12 times; Achievements has one more tab stop now (6), so the letters come at the 13th Tab. Limit raised to 16.
+- [Rule 3] The visual `settle()` waited forever for lazy images below the fold on the phone echo pages (the spectrograms are far down). It now skips lazy images whose top is past the first screen.
+- The shared spectrogram caption is used verbatim. The alt texts describe only what is visible in the images (push: brightest patch above the line, weaker patches below at the left and right edges; wave: bright patches on both sides in repeated bursts near the middle; undo: two short bursts above and below the line near the middle).
+
+### Follow-up results
+
+| Command | Result |
+|---------|--------|
+| `pnpm typecheck`, `pnpm lint`, `pnpm format:check` | clean |
+| `pnpm test` | 65 files, 988 passed, 0 failed |
+| `pnpm build`, `pnpm measure:js` | ok; no JS added (script exits 0) |
+| Chromium, chromium-nojs, chromium-phone and chromium-touch projects (all specs) | 584 passed, 0 failed, 5 skipped |
+| Visual project in `mcr.microsoft.com/playwright:v1.65.0-noble` | 55 passed; only `echo-1440x900` changed, all other baselines byte-identical; re-run without `--update-snapshots`: 55 passed |
+| `/projects/echo/` at 1280x720, 1366x768, 1440x900, 390x844, 320x568 | no horizontal overflow, all four images load, page height does not change after the lazy images load (new `e2e/echo.spec.ts`); axe passes on `/projects/echo/` at 1440 and 390 (`e2e/a11y.spec.ts`) |
+
+### Open confirmations (not resolved here)
+
+1. The team photo includes two CodeJam organizers, not just the team. One has a partly visible name on a sweatshirt (not readable at web size, but you should know). The other wears a CodeJam 16 t-shirt. A lanyard badge also shows ("Exec").
+2. The slide in the photo says "Human First" while the site says "People First".
+3. The Habit "14 of 15" comes from the pitch docs and the code comment in `app/src/habit/HabitWatch.tsx`, which records a single test. That same comment also records 5 false nudges in 2 minutes of typing in that test; this is not shown on the page.
+
 ## Self-Check: PASSED
 
 Created files exist (content/echo.ts, components/deep-dive/EchoDeepDive.tsx, app/projects/echo/page.tsx, the scratchpad echo-mark.png) and commits 710660b, e309909, 17a8d3e are on content/codejam-award.
