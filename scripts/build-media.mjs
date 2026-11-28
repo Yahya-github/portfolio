@@ -27,8 +27,14 @@ const ACHIEVEMENT_NAMES = [
   "crc-2026-trophies",
   "diro-hackathon-2026-award",
   "game-competition-2026-team",
+  "codejam-16-team",
 ];
-const PROJECT_PAGE_PHOTOS = ["crc-2026-trophies", "game-competition-2026-team"];
+const PROJECT_PAGE_PHOTOS = [
+  "crc-2026-trophies",
+  "game-competition-2026-team",
+  "codejam-16-team",
+];
+const ECHO_SPECTROGRAMS = ["push", "wave", "undo"];
 const FACTURO_FRAMES = [
   "01-accueil",
   "02-historique",
@@ -57,7 +63,7 @@ for (const n of ACHIEVEMENT_NAMES) {
   JOBS.push({
     key: `achievements/${n}`,
     input: `photos/${n}.jpg`,
-    // the two project-page photos (team, trophies) also render in colour at 25vw on desktop
+    // the project-page photos (team, trophies, CodeJam team) also render in colour at 25vw on desktop
     widths: PROJECT_PAGE_PHOTOS.includes(n) ? [480, 960] : [480],
     quality: 78,
   });
@@ -98,6 +104,15 @@ for (const n of ATLANTIS_FRAMES) {
       quality: 82,
     });
   }
+}
+// spectrograms rendered by docs/material/echo/render.py from the author's own recordings
+for (const n of ECHO_SPECTROGRAMS) {
+  JOBS.push({
+    key: `echo/echo-${n}`,
+    input: `echo/echo-${n}.png`,
+    widths: [480, 960],
+    quality: 78,
+  });
 }
 // rendered by scripts/render-robot-still.mjs (pnpm model:still) from the viewer's own start pose
 for (const suffix of ["-grey", ""]) {

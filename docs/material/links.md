@@ -59,6 +59,9 @@ The LinkedIn profile URL answers 999 to scripted requests (LinkedIn's bot wall).
 | photos/crc-2026-trophies-grey.jpg | Greyscale derivative | same | Greyscale, stripped |
 | photos/club-of-the-year-award.jpg | Club of the Year award on stage (Collège André-Grasset) | Image pasted by Yahya, 2026-11-07 | Metadata stripped |
 | photos/club-of-the-year-award-grey.jpg | Greyscale derivative | same | Greyscale, stripped |
+| photos/codejam-16-team.jpg | McGill CodeJam 16 team photo: 4 Braincells with two CodeJam organizers, in front of the ECHØ slide | Photo from Yahya's Downloads ("Team Codejam.jpg"), 2026-11-27 | Original JPEG, no EXIF (ICC profile only) |
+| photos/codejam-16-team-grey.jpg | Greyscale derivative | same | Greyscale, quality 90 |
+| echo/echo-push.png, echo-wave.png, echo-undo.png | ECHØ spectrograms (960x540) of Yahya's own recordings, takes t1, t9, t5 | Rendered by echo/render.py from codejam-16 `data/recordings/Yahya-github`; the pull take (t3) is left out, it came out as mostly noise | Generated images, no recording audio kept |
 | photos/robot-cad-01.png | Onshape thumbnail of the robot CAD (600x340) | Onshape thumbnail API, anonymous link access | Metadata stripped |
 | photos/robot-cad-01-grey.png | Greyscale derivative | same | Greyscale, stripped |
 | screenshots/facturo-01-accueil.png | Facturo home (dashboard) | facturo-demo README, `docs/screenshots/01-accueil.webp` | Converted to PNG, stripped |
