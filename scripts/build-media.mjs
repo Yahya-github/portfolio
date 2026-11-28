@@ -35,6 +35,13 @@ const PROJECT_PAGE_PHOTOS = [
   "codejam-16-team",
 ];
 const ECHO_SPECTROGRAMS = ["push", "wave", "undo"];
+// 1-bit dithered scene renders from the team's pitch site; one shared 16:9 crop drops the clipped text at the top left
+const ECHO_APP_CROP = { left: 60, top: 100, width: 711, height: 400 };
+const ECHO_APPS = [
+  ["care", "home-care3d-help"],
+  ["lock", "home-lock3d-unlocked"],
+  ["habit", "home-habit3d-scratch"],
+];
 const FACTURO_FRAMES = [
   "01-accueil",
   "02-historique",
@@ -51,7 +58,7 @@ const ATLANTIS_FRAMES = ["01", "02", "03"];
 const PNG_MARKS = ["gdg", "icpc", "mame", "mcgill-robotics", "mercor"];
 const SVG_MARKS = ["crc", "facturo"];
 
-/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean}[]} */
+/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean,crop?:{left:number,top:number,width:number,height:number}}[]} */
 const JOBS = [];
 for (const n of ACHIEVEMENT_NAMES) {
   JOBS.push({
@@ -114,6 +121,16 @@ for (const n of ECHO_SPECTROGRAMS) {
     quality: 78,
   });
 }
+for (const [name, file] of ECHO_APPS) {
+  JOBS.push({
+    key: `echo/echo-${name}`,
+    input: `echo/${file}.png`,
+    // native only: resampling a 1-bit dither makes it 10x larger and blurry, and lossless native is about 3 kB
+    widths: ["native"],
+    lossless: true,
+    crop: ECHO_APP_CROP,
+  });
+}
 // rendered by scripts/render-robot-still.mjs (pnpm model:still) from the viewer's own start pose
 for (const suffix of ["-grey", ""]) {
   JOBS.push({
@@ -164,18 +181,24 @@ function fail(message) {
   process.exit(1);
 }
 
+function source(job, input) {
+  const image = sharp(input).rotate();
+  return job.crop ? image.extract(job.crop) : image;
+}
+
 async function buildRaster(job, input, group, name, produced) {
   const variants = [];
   for (const requested of job.widths) {
     const width =
       requested === "native"
-        ? (await sharp(input).metadata()).width
+        ? job.crop
+          ? job.crop.width
+          : (await sharp(input).metadata()).width
         : requested;
     const out = `${OUT}/${group}/${name}-${width}.webp`;
     produced.add(out);
     mkdirSync(dirname(out), { recursive: true });
-    const info = await sharp(input)
-      .rotate()
+    const info = await source(job, input)
       .resize({ width, withoutEnlargement: true })
       .webp(
         job.lossless

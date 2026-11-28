@@ -159,6 +159,27 @@ export const media = {
       height: 720,
     },
   ],
+  "echo/echo-care": [
+    {
+      src: "/media/echo/echo-care-711.webp",
+      width: 711,
+      height: 400,
+    },
+  ],
+  "echo/echo-habit": [
+    {
+      src: "/media/echo/echo-habit-711.webp",
+      width: 711,
+      height: 400,
+    },
+  ],
+  "echo/echo-lock": [
+    {
+      src: "/media/echo/echo-lock-711.webp",
+      width: 711,
+      height: 400,
+    },
+  ],
   "echo/echo-push": [
     {
       src: "/media/echo/echo-push-480.webp",
