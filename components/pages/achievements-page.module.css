@@ -88,6 +88,12 @@ a.line:active .result {
     left: calc(100% + var(--grid-gutter));
     width: calc((100% - 7 * var(--grid-gutter)) / 8 * 2 + var(--grid-gutter));
   }
+
+  /* The last line is a photo too: grow its preview upward so it never adds scroll below the list. */
+  .item:last-child .preview {
+    top: auto;
+    bottom: 0;
+  }
 }
 
 div.line:focus-visible {

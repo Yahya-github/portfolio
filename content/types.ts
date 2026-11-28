@@ -22,7 +22,8 @@ export type ProofPhoto =
   | "diro-hackathon-2026-award"
   | "game-competition-2026-team"
   | "club-of-the-year-award"
-  | "crc-2026-trophies";
+  | "crc-2026-trophies"
+  | "codejam-16-team";
 
 export type FacturoFrame =
   | "facturo-01-accueil"
@@ -271,13 +272,35 @@ export interface FacturoDeepDiveContent {
   readonly backLabel: string;
 }
 
+/** Manifest keys the ECHØ page may show. */
+export type EchoMediaKey =
+  | "echo/echo-push"
+  | "echo/echo-wave"
+  | "echo/echo-undo"
+  | "achievements/codejam-16-team";
+
+export interface EchoImage {
+  readonly media: EchoMediaKey;
+  readonly alt: string;
+  /** Short visible word under the image, real HTML text. Null when there is none. */
+  readonly label: string | null;
+}
+
+/** One <figure>: its images share one <figcaption>. */
+export interface EchoFigure {
+  readonly layout: "row" | "wide";
+  readonly images: readonly EchoImage[];
+  readonly caption: string;
+}
+
 export interface EchoSection {
   readonly id: string;
   readonly heading: string;
   readonly paragraphs: readonly string[];
+  readonly figure?: EchoFigure;
 }
 
-/** ECHØ deep dive: the Facturo layout with text-only ruled sections (no images). */
+/** ECHØ deep dive: the Facturo layout with ruled sections and typed figures. */
 export interface EchoDeepDiveContent {
   readonly route: "/projects/echo/";
   readonly title: string;

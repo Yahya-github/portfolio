@@ -86,14 +86,23 @@ describe("achievements", () => {
     });
   });
 
-  it("lists six lines, the CodeJam 16 People First award last", () => {
+  it("lists six lines, the CodeJam 16 People First award last, linked to its Devpost with the team photo", () => {
     expect(achievements.lines).toHaveLength(6);
     expect(achievements.lines[5]).toMatchObject({
       rank: "1st",
       result: "McGill CodeJam 16, People First category",
-      href: null,
+      href: "https://devpost.com/software/codejam16",
       accentRank: false,
-      cursorTag: null,
+      cursorTag: "See the Devpost",
+      preview: {
+        kind: "photo",
+        photo: "codejam-16-team",
+        alt: "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+        caption: [
+          "4 Braincells with two CodeJam organizers",
+          "Devpost, devpost.com",
+        ],
+      },
     });
   });
 
@@ -155,12 +164,12 @@ describe("phase 6 content", () => {
     );
   });
 
-  it("gives every achievement a preview, text only for 75/75 and CodeJam 16", () => {
+  it("gives every achievement a preview, text only for 75/75", () => {
     for (const line of achievements.lines) {
       expect(line.preview).toBeDefined();
     }
     const text = achievements.lines.filter((l) => l.preview.kind === "text");
-    expect(text.map((l) => l.rank)).toEqual(["75/75", "1st"]);
+    expect(text.map((l) => l.rank)).toEqual(["75/75"]);
   });
 
   it("puts marks on exactly the 7 listed rows", () => {

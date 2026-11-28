@@ -120,12 +120,34 @@ for (const viewport of [
       await expect.poll(() => opacityOf(figure)).toBe("1");
     });
 
+    test("the CodeJam 16 line links to the Devpost and previews the team photo", async ({
+      page,
+    }) => {
+      const line = page.locator(ITEMS).nth(5).locator("a");
+      await expect(line).toHaveAttribute(
+        "href",
+        "https://devpost.com/software/codejam16",
+      );
+      await expect(line).toHaveAttribute("target", "_blank");
+      await expect(line).toHaveAttribute("data-cursor-tag", "See the Devpost");
+      await hoverLine(page, 5);
+      const figure = figureOf(page, 5);
+      await expect.poll(() => opacityOf(figure)).toBe("1");
+      await expect(figure.locator("img")).toHaveAttribute(
+        "alt",
+        "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+      );
+      await expect(figure).toContainText(
+        "4 Braincells with two CodeJam organizers",
+      );
+    });
+
     test("links open in a new tab, the 75/75 line is focusable but not a link", async ({
       page,
     }) => {
       const links = page.locator(`${ITEMS} a`);
-      await expect(links).toHaveCount(4);
-      for (let i = 0; i < 4; i++) {
+      await expect(links).toHaveCount(5);
+      for (let i = 0; i < 5; i++) {
         await expect(links.nth(i)).toHaveAttribute("target", "_blank");
         await expect(links.nth(i)).toHaveAttribute(
           "rel",
@@ -172,7 +194,7 @@ test.describe("touch phone", () => {
       expect(src).toContain("-grey");
     }
     const textPreviews = page.locator(`${ITEMS} figure[data-preview-text]`);
-    await expect(textPreviews).toHaveCount(2); // 75/75 and CodeJam 16
+    await expect(textPreviews).toHaveCount(1); // 75/75 only
     for (const fig of await textPreviews.all()) await expect(fig).toBeHidden();
   });
 });

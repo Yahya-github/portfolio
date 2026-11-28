@@ -146,7 +146,8 @@ test("the letters are never inert during the glide", async ({ page }) => {
   await expect(page.locator(LETTERS)).toHaveAttribute("data-mode", "rail");
   await expect(page.locator(LETTERS)).not.toHaveAttribute("data-flight", /.*/);
   let reached = false;
-  for (let i = 0; i < 12 && !reached; i += 1) {
+  // Achievements has six tab stops (the 75/75 line and five links), so the letters come after about 13 Tabs.
+  for (let i = 0; i < 16 && !reached; i += 1) {
     await page.keyboard.press("Tab");
     reached = await page.evaluate(
       (sel) => document.activeElement?.closest(sel) != null,

@@ -116,7 +116,7 @@ describe("AchievementsPage", () => {
     expect(rank.closest("a")).toBeNull();
   });
 
-  it("renders exactly four external source links in new tabs", () => {
+  it("renders exactly five external source links in new tabs", () => {
     render(
       <PageLevelProvider level={1}>
         <AchievementsPage />
@@ -124,7 +124,7 @@ describe("AchievementsPage", () => {
     );
     const links = screen.getAllByRole("link");
     const linked = achievements.lines.filter((l) => l.href !== null);
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(5);
     links.forEach((link, i) => {
       expect(link).toHaveAttribute("href", linked[i].href);
       expect(link).toHaveAttribute("target", "_blank");
@@ -168,7 +168,7 @@ describe("AchievementsPage", () => {
     expect(line).toHaveAttribute("data-cursor-snap");
     expect(line).not.toHaveAttribute("href");
     const text = container.querySelectorAll("figure[data-preview-text]");
-    expect(text).toHaveLength(2); // 75/75 and CodeJam 16
+    expect(text).toHaveLength(1); // 75/75 only
     text.forEach((t) => expect(t).toHaveAttribute("aria-hidden", "true"));
   });
 
@@ -182,8 +182,31 @@ describe("AchievementsPage", () => {
     const alts = achievements.lines.flatMap((l) =>
       l.preview.kind === "photo" ? [l.preview.alt] : [],
     );
-    expect(imgs).toHaveLength(4);
+    expect(imgs).toHaveLength(5);
     expect(imgs.map((i) => i.getAttribute("alt"))).toEqual(alts);
+  });
+
+  it("links the CodeJam 16 line to the Devpost with the team photo", () => {
+    const { container } = render(
+      <PageLevelProvider level={1}>
+        <AchievementsPage />
+      </PageLevelProvider>,
+    );
+    const link = screen.getByRole("link", { name: /McGill CodeJam 16/ });
+    expect(link).toHaveAttribute(
+      "href",
+      "https://devpost.com/software/codejam16",
+    );
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(link).toHaveAttribute("data-cursor-tag", "See the Devpost");
+    const item = link.closest("li");
+    const img = item?.querySelector("img");
+    expect(img).toHaveAttribute(
+      "alt",
+      "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+    );
+    expect(container.querySelectorAll("li[data-preview-item]")).toHaveLength(6);
   });
 
   it("never uses :focus-within in the preview or page CSS", () => {
