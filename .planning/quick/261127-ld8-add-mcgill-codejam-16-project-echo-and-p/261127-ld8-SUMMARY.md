@@ -236,3 +236,11 @@ The user asked for "gifs for the three features (dithered is fine)", dropped the
 ## Self-Check: PASSED
 
 Created files exist (content/echo.ts, components/deep-dive/EchoDeepDive.tsx, app/projects/echo/page.tsx, the scratchpad echo-mark.png) and commits 710660b, e309909, 17a8d3e are on content/codejam-award.
+
+## Fourth pass: corrections from Yahya
+
+User corrections, quoted: "a new laptop means a retrain of about 3 minutes on one GPU. training took 5 hours - innacurate" and "Calibrated to our demo MacBook Pro, with one presenter - the test was on my laptop".
+
+- `part` paragraph 2 now reads: "Every laptop handles ultrasound differently, so the sonar has to be calibrated to each one. Training the model took about 5 hours. On my laptop, calibrated to it, it got 48 of 50 live trials right, 96%." The 3 minute retrain claim and the demo MacBook Pro attribution are removed. (The codejam repo's ml/README.md and DEVPOST.md still say a calibration retrain of about 3 minutes; Yahya's statement overrides them.)
+- New guard in tests/content.test.ts: the page must contain the 5 hours and "On my laptop" sentences and must not contain "3 minutes", "retrain of" or "MacBook".
+- The 3 minute retrain row in the Sources table above is superseded and must not be reused.

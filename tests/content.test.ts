@@ -276,6 +276,14 @@ describe("ECHØ copy guard", () => {
     expect(text).not.toMatch(/45%|22%|70%/);
   });
 
+  it("states the training time and the test laptop as Yahya corrected them", () => {
+    const text = JSON.stringify(echo);
+    expect(text).toContain("Training the model took about 5 hours.");
+    expect(text).toContain("On my laptop, calibrated to it,");
+    // the old claims: a 3 minute retrain per new laptop, and the demo MacBook Pro as the test laptop
+    expect(text).not.toMatch(/3 minutes|retrain of|MacBook/);
+  });
+
   it("keeps four sections, three with figures, and the dropped sentences off the page", () => {
     expect(echo.sections.map((s) => s.id)).toEqual([
       "how",

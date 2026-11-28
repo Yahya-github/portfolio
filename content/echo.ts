@@ -83,7 +83,7 @@ export const echo = {
       heading: "My part",
       paragraphs: [
         "I built the sonar engine and the gesture model. Five people recorded 147 gesture takes to train it, and mostly it meant hours of pushing and pulling my hand in front of a laptop while the model was very sure it was a wave.",
-        "Every laptop handles ultrasound differently, so ECHØ calibrates to each one: a new laptop means a retrain of about 3 minutes on one GPU. Calibrated to our demo MacBook Pro, with one presenter, it got 48 of 50 live trials right, 96%. Gestures from new people are harder to read than ours, and telling push from pull is still hard.",
+        "Every laptop handles ultrasound differently, so the sonar has to be calibrated to each one. Training the model took about 5 hours. On my laptop, calibrated to it, it got 48 of 50 live trials right, 96%. Gestures from new people are harder to read than ours, and telling push from pull is still hard.",
         "The best lesson was about testing. A retrained model looked fine on every recorded take, but live it kept reading a wave as an undo, so we rolled it back. Only trying it live caught that.",
       ],
     },
