@@ -277,6 +277,9 @@ export type EchoMediaKey =
   | "echo/echo-push"
   | "echo/echo-wave"
   | "echo/echo-undo"
+  | "echo/echo-care"
+  | "echo/echo-lock"
+  | "echo/echo-habit"
   | "achievements/codejam-16-team";
 
 export interface EchoImage {

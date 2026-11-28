@@ -23,24 +23,18 @@ async function scrollThrough(page: Page): Promise<void> {
   });
 }
 
-test("the ECHØ page has eight ruled sections and Links, and no camera section", async ({
-  page,
-}) => {
+test("the ECHØ page has four ruled sections and Links", async ({ page }) => {
   await page.goto(ROUTE);
   await expect(page.locator("main h2")).toHaveText([
     "How it works",
-    "Three apps on top",
-    "The model",
+    "Three apps, one sonar",
     "My part",
-    "Built with AI agents",
-    "Honest numbers",
-    "What I learned the hard way",
     "Team",
     "Links",
   ]);
   await expect(page.locator("#dd-camera")).toHaveCount(0);
   await expect(page.locator("main")).toContainText(
-    "In one live test, Habit caught 14 of 15 scratches.",
+    "In one live test it caught 14 of 15 scratches.",
   );
 });
 
@@ -51,9 +45,9 @@ for (const vp of VIEWPORTS) {
     test("figures, alt text, captions and sizes", async ({ page }) => {
       await page.goto(ROUTE);
       const figures = page.locator("main figure");
-      await expect(figures).toHaveCount(2);
+      await expect(figures).toHaveCount(3);
       const imgs = page.locator("main figure img");
-      await expect(imgs).toHaveCount(4);
+      await expect(imgs).toHaveCount(7);
       for (const img of await imgs.all()) {
         expect((await img.getAttribute("alt"))?.length).toBeGreaterThan(10);
         await expect(img).toHaveAttribute("loading", "lazy");
@@ -68,10 +62,18 @@ for (const vp of VIEWPORTS) {
         "Wave",
         "Undo",
       ]);
+      await expect(figures.nth(1).locator("li > span")).toHaveText([
+        "Care",
+        "Lock",
+        "Habit",
+      ]);
       await expect(figures.nth(1).locator("figcaption")).toHaveText(
+        "Care, Lock and Habit, from our pitch site.",
+      );
+      await expect(figures.nth(2).locator("figcaption")).toHaveText(
         "4 Braincells at McGill CodeJam 16, with two organizers.",
       );
-      await expect(figures.nth(1).locator("img")).toHaveAttribute(
+      await expect(figures.nth(2).locator("img")).toHaveAttribute(
         "alt",
         "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
       );
@@ -108,27 +110,33 @@ for (const vp of VIEWPORTS) {
   });
 }
 
-test("the three spectrograms sit side by side on desktop and stack on a phone", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 1280, height: 720 });
-  await page.goto(ROUTE);
-  const spectra = page.locator("main figure").first().locator("img");
-  const boxes = await Promise.all(
-    (await spectra.all()).map((i) => i.boundingBox()),
-  );
-  const ys = boxes.map((b) => Math.round(b?.y ?? -1));
-  expect(new Set(ys).size).toBe(1);
-  await page.setViewportSize({ width: 390, height: 844 });
-  const phone = await Promise.all(
-    (await spectra.all()).map((i) => i.boundingBox()),
-  );
-  for (const [i, b] of phone.entries()) {
-    if (!b) throw new Error("no bounding box");
-    const prev = phone[i - 1];
-    if (prev) expect(b.y).toBeGreaterThan(prev.y + prev.height - 1);
-  }
-});
+for (const [index, name] of [
+  [0, "spectrograms"],
+  [1, "app pictures"],
+] as const) {
+  test(`the three ${name} sit side by side on desktop and stack on a phone`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 720 });
+    await page.goto(ROUTE);
+    const imgs = page.locator("main figure").nth(index).locator("img");
+    await expect(imgs).toHaveCount(3);
+    const boxes = await Promise.all(
+      (await imgs.all()).map((i) => i.boundingBox()),
+    );
+    const ys = boxes.map((b) => Math.round(b?.y ?? -1));
+    expect(new Set(ys).size).toBe(1);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const phone = await Promise.all(
+      (await imgs.all()).map((i) => i.boundingBox()),
+    );
+    for (const [i, b] of phone.entries()) {
+      if (!b) throw new Error("no bounding box");
+      const prev = phone[i - 1];
+      if (prev) expect(b.y).toBeGreaterThan(prev.y + prev.height - 1);
+    }
+  });
+}
 
 test("the figures add no tab stops, so the links keep their order", async ({
   page,

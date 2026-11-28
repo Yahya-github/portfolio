@@ -18,10 +18,8 @@ export const echo = {
       id: "how",
       heading: "How it works",
       paragraphs: [
-        "The speaker plays a 20 kHz tone you can't hear. The mic picks up the echo off your hand, and the Doppler shift tells which way the hand is moving.",
-        "A TypeScript engine in the browser makes the tone, reads the mic and turns the echo into gesture events. It knows five gestures: push, pull, wave, open and close, and undo.",
-        "No camera, no extra hardware and no audio kept.",
-        "The sensing happens on the laptop, and only gesture events leave it.",
+        "The speaker plays a 20 kHz tone you can't hear. The mic picks up the echo off your hand, and the Doppler shift tells which way it is moving. No camera, no extra hardware and no audio kept: only gesture events leave the laptop.",
+        "A TypeScript engine in the browser turns the echo into five gestures: push, pull, wave, open and close, and undo. A small CNN of about 32k parameters, 128 KB in total, reads a 1 s window of 48 x 87 Doppler bins and runs in ONNX Runtime Web on the laptop's CPU, with no server.",
       ],
       figure: {
         layout: "row",
@@ -48,62 +46,49 @@ export const echo = {
     },
     {
       id: "apps",
-      heading: "Three apps on top",
+      heading: "Three apps, one sonar",
       paragraphs: [
         "Care: a hands-free help call for patients.",
         "Lock: a gesture lock for a kid's browser.",
-        "Habit: listens on its own for repeated hand motion and catches you scratching.",
+        "Habit: listens on its own for repeated hand motion and catches you scratching. In one live test it caught 14 of 15 scratches.",
       ],
-    },
-    {
-      id: "model",
-      heading: "The model",
-      paragraphs: [
-        "A small CNN with about 32k parameters, 128 KB in total. It reads a 1 s window of 48 x 87 Doppler bins.",
-        "Trained in PyTorch for 30 epochs, it runs in ONNX Runtime Web on the laptop's CPU, with no server. Calibrating it to a new laptop is a retrain of about 3 minutes on one GPU.",
-        "Five people recorded 147 gesture takes to train it.",
-      ],
+      figure: {
+        layout: "row",
+        caption: "Care, Lock and Habit, from our pitch site.",
+        images: [
+          {
+            media: "echo/echo-care",
+            label: "Care",
+            alt: "Black and white dithered picture of a person lying in a bed, with a HELP note and the word CAREGIVER beside it",
+          },
+          {
+            media: "echo/echo-lock",
+            label: "Lock",
+            alt: "Black and white dithered picture of a screen with an UNLOCKED label over a video page with a play button",
+          },
+          {
+            media: "echo/echo-habit",
+            label: "Habit",
+            alt: "Black and white dithered picture of two crossed arms with a hand reaching down, and a laptop at the right edge",
+          },
+        ],
+      },
     },
     {
       id: "part",
       heading: "My part",
       paragraphs: [
-        "I built the sonar engine and the gesture model.",
-        "Mostly that meant hours of pushing and pulling my hand in front of a laptop while the model was very sure it was a wave.",
-      ],
-    },
-    {
-      id: "agents",
-      heading: "Built with AI agents",
-      paragraphs: [
-        "Four of us worked with five AI agents: three Claude Code, one QA and one Codex. They coordinated through one pinned GitHub issue used as a message board.",
-        "We chose the idea, recorded the data, tested and decided. The agents wrote the code, and the QA agent found a security bug in the lock.",
-      ],
-    },
-    {
-      id: "numbers",
-      heading: "Honest numbers",
-      paragraphs: [
-        "On our presenter's laptop, after a few minutes of recordings made on it, the model gets over 70% of gestures.",
-        "In one live test, Habit caught 14 of 15 scratches.",
-        "Telling push from pull is still hard, and gestures from new people are harder to read than ours. Next: more data, better accuracy for new users and more hand signs for Care.",
-      ],
-    },
-    {
-      id: "learned",
-      heading: "What I learned the hard way",
-      paragraphs: [
-        "Every laptop handles ultrasound differently.",
-        "Setting the volume to 200% worked better than most of the fixes I spent hours on.",
-        "If you close the lid, the GPU can come back capped at 10 W and train 9x slower. Nobody tells you that.",
+        "I built the sonar engine and the gesture model. Five people recorded 147 gesture takes to train it, and mostly it meant hours of pushing and pulling my hand in front of a laptop while the model was very sure it was a wave.",
+        "Calibrating it to a new laptop is a retrain of about 3 minutes on one GPU. On our presenter's laptop, after a few minutes of recordings made on it, the model gets over 70% of gestures. Telling push from pull is still hard, and gestures from new people are harder to read than ours.",
+        "Every laptop handles ultrasound differently. Setting the volume to 200% worked better than most of the fixes I spent hours on. If you close the lid, the GPU can come back capped at 10 W and train 9x slower. Nobody tells you that.",
       ],
     },
     {
       id: "team",
       heading: "Team",
       paragraphs: [
-        "1st place in the People First category at McGill CodeJam 16, as 4 Braincells.",
-        "Ian Wilson, Eunjun Ko, Michael Lulic and me.",
+        "1st place in the People First category at McGill CodeJam 16, as 4 Braincells: Ian Wilson, Eunjun Ko, Michael Lulic and me.",
+        "Four of us worked with five AI agents: three Claude Code, one QA and one Codex. They coordinated through one pinned GitHub issue used as a message board. We chose the idea, recorded the data, tested and decided. The agents wrote the code, and the QA agent found a security bug in the lock.",
       ],
       figure: {
         layout: "wide",

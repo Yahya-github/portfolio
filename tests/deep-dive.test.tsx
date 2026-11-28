@@ -52,44 +52,37 @@ describe("EchoDeepDive", () => {
       .map((h) => h.textContent);
     expect(h2s).toEqual([
       "How it works",
-      "Three apps on top",
-      "The model",
+      "Three apps, one sonar",
       "My part",
-      "Built with AI agents",
-      "Honest numbers",
-      "What I learned the hard way",
       "Team",
       "Links",
     ]);
   });
 
-  it("has eight ruled sections plus Links, with No camera merged into How it works", () => {
+  it("has four ruled sections plus Links, with the camera and numbers text inside the first three", () => {
     const { container } = render(<EchoDeepDive />);
-    expect(echo.sections).toHaveLength(8);
-    expect(echo.sections.map((s) => s.id)).not.toContain("camera");
+    expect(echo.sections).toHaveLength(4);
     const how = container.querySelector('section[aria-labelledby="dd-how"]');
     expect(how?.textContent).toContain(
-      "No camera, no extra hardware and no audio kept.",
+      "No camera, no extra hardware and no audio kept: only gesture events leave the laptop.",
     );
-    expect(how?.textContent).toContain(
-      "The sensing happens on the laptop, and only gesture events leave it.",
+    const apps = container.querySelector('section[aria-labelledby="dd-apps"]');
+    expect(apps?.textContent).toContain(
+      "In one live test it caught 14 of 15 scratches.",
     );
-    expect(container.querySelector("#dd-camera")).toBeNull();
+    const part = container.querySelector('section[aria-labelledby="dd-part"]');
+    expect(part?.textContent).toContain("over 70% of gestures");
+    expect(part?.querySelector("figure")).toBeNull();
+    for (const id of ["camera", "model", "agents", "numbers", "learned"]) {
+      expect(container.querySelector(`#dd-${id}`)).toBeNull();
+    }
   });
 
-  it("says Habit was caught in one live test", () => {
-    render(<EchoDeepDive />);
-    expect(
-      screen.getByText("In one live test, Habit caught 14 of 15 scratches."),
-    ).toBeInTheDocument();
-    expect(screen.queryByText(/our live tests/)).toBeNull();
-  });
-
-  it("shows three spectrograms in one figure and the team photo in another, each with alt and a caption", () => {
+  it("shows spectrograms, app pictures and the team photo in three figures, each with alt and a caption", () => {
     const { container } = render(<EchoDeepDive />);
     const figures = [...container.querySelectorAll("figure")];
-    expect(figures).toHaveLength(2);
-    const [spectra, team] = figures;
+    expect(figures).toHaveLength(3);
+    const [spectra, apps, team] = figures;
 
     const specImgs = [...spectra.querySelectorAll("img")];
     expect(specImgs).toHaveLength(3);
@@ -104,6 +97,29 @@ describe("EchoDeepDive", () => {
     expect(spectra.querySelectorAll("figcaption")).toHaveLength(1);
     expect(spectra.querySelector("figcaption")?.textContent).toBe(
       "Push, wave and undo, from my own recordings. Each picture is the echo around the 20 kHz tone. Above the line the hand is moving toward the laptop, below it the hand is moving away.",
+    );
+
+    const appImgs = [...apps.querySelectorAll("img")];
+    expect(appImgs.map((i) => i.getAttribute("alt"))).toEqual([
+      expect.stringMatching(
+        /^Black and white dithered picture of a person lying in a bed/,
+      ),
+      expect.stringMatching(
+        /^Black and white dithered picture of a screen with an UNLOCKED label/,
+      ),
+      expect.stringMatching(
+        /^Black and white dithered picture of two crossed arms/,
+      ),
+    ]);
+    expect(
+      [...apps.querySelectorAll("li > span")].map((l) => l.textContent),
+    ).toEqual(["Care", "Lock", "Habit"]);
+    expect(apps.querySelectorAll("figcaption")).toHaveLength(1);
+    expect(apps.querySelector("figcaption")?.textContent).toBe(
+      "Care, Lock and Habit, from our pitch site.",
+    );
+    expect(apps.closest("section")?.getAttribute("aria-labelledby")).toBe(
+      "dd-apps",
     );
 
     const teamImgs = [...team.querySelectorAll("img")];
@@ -127,9 +143,9 @@ describe("EchoDeepDive", () => {
     }
   });
 
-  it("has four images, one pictogram, three safe external links and Back", () => {
+  it("has seven images, one pictogram, three safe external links and Back", () => {
     const { container } = render(<EchoDeepDive />);
-    expect(screen.queryAllByRole("img")).toHaveLength(4);
+    expect(screen.queryAllByRole("img")).toHaveLength(7);
     expect(container.querySelectorAll('[data-mark="echo"]')).toHaveLength(1);
     const links = screen.getAllByRole("link");
     expect(links.map((l) => l.textContent)).toEqual([

@@ -252,11 +252,26 @@ describe("ECHØ copy guard", () => {
   }
 
   it("gives the over 70% figure with no 45% or 96% claim", () => {
-    const numbers = echo.sections.find((s) => s.id === "numbers");
-    expect(numbers).toBeDefined();
-    const text = JSON.stringify(numbers);
+    const part = echo.sections.find((s) => s.id === "part");
+    expect(part).toBeDefined();
+    const text = JSON.stringify(part);
     expect(text).toContain("over 70%");
     expect(text).not.toMatch(/45%|96|22%/);
+  });
+
+  it("keeps four sections, three with figures, and the dropped sentences off the page", () => {
+    expect(echo.sections.map((s) => s.id)).toEqual([
+      "how",
+      "apps",
+      "part",
+      "team",
+    ]);
+    const figured = echo.sections.filter((s) => "figure" in s);
+    expect(figured.map((s) => s.id)).toEqual(["how", "apps", "team"]);
+    const text = JSON.stringify(echo);
+    expect(text).not.toMatch(/PyTorch|epochs|Next: more data/);
+    expect(text).toContain("In one live test it caught 14 of 15 scratches.");
+    expect(text).not.toMatch(/our live tests/);
   });
 
   it("links to the three approved external pages, then back to Projects", () => {
