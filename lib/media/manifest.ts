@@ -481,20 +481,6 @@ export const media = {
       height: 202,
     },
   ],
-  "marks/atlantis-mark": [
-    {
-      src: "/media/marks/atlantis-mark-96.webp",
-      width: 96,
-      height: 96,
-    },
-  ],
-  "marks/atlantis-mark-mono": [
-    {
-      src: "/media/marks/atlantis-mark-mono-96.webp",
-      width: 96,
-      height: 96,
-    },
-  ],
   "marks/crc-mark": [
     {
       src: "/media/marks/crc-mark.svg",
@@ -506,20 +492,6 @@ export const media = {
     {
       src: "/media/marks/crc-mark-mono.svg",
       width: 76,
-      height: 96,
-    },
-  ],
-  "marks/echo-mark": [
-    {
-      src: "/media/marks/echo-mark.svg",
-      width: 121,
-      height: 96,
-    },
-  ],
-  "marks/echo-mark-mono": [
-    {
-      src: "/media/marks/echo-mark-mono.svg",
-      width: 121,
       height: 96,
     },
   ],
