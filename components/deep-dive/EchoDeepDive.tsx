@@ -1,10 +1,48 @@
 import type { CSSProperties } from "react";
+import { Photo } from "@/components/media/Photo";
 import { echo } from "@/content/echo";
+import type { EchoFigure, EchoSection } from "@/content/types";
 import { displayFitStyle } from "@/lib/display-fit";
+import { media } from "@/lib/media/manifest";
 import { ProjectMark } from "./ProjectMark";
 import styles from "./deep-dive.module.css";
 
-/** ECHØ deep dive body: the Facturo layout with text-only ruled sections. */
+const ROW_SIZES = "(max-width: 820px) 100vw, 28vw";
+const WIDE_SIZES = "(max-width: 820px) 100vw, 45vw";
+
+/** One <figure>: the images share a single <figcaption>; labels are real text, never baked in. */
+function Figure({ figure }: { readonly figure: EchoFigure }) {
+  const isRow = figure.layout === "row";
+  return (
+    <figure className={isRow ? styles.figRow : styles.figWide}>
+      <ul className={isRow ? styles.figImages : styles.figSingle}>
+        {figure.images.map((img) => (
+          <li key={img.media}>
+            <Photo
+              sources={media[img.media]}
+              alt={img.alt}
+              sizes={isRow ? ROW_SIZES : WIDE_SIZES}
+              eager={false}
+              className={styles.figImg}
+            />
+            {img.label ? (
+              <span className={`t-label c-dim ${styles.figLabel}`}>
+                {img.label}
+              </span>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+      <figcaption className={`t-body c-dim measure ${styles.figCaption}`}>
+        {figure.caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+const SECTIONS: readonly EchoSection[] = echo.sections;
+
+/** ECHØ deep dive body: the Facturo layout with ruled sections and typed figures. */
 export function EchoDeepDive() {
   return (
     <article
@@ -25,7 +63,7 @@ export function EchoDeepDive() {
           <li key={m}>{m}</li>
         ))}
       </ul>
-      {echo.sections.map((s) => (
+      {SECTIONS.map((s) => (
         <section
           key={s.id}
           aria-labelledby={`dd-${s.id}`}
@@ -41,6 +79,7 @@ export function EchoDeepDive() {
               </p>
             ))}
           </div>
+          {s.figure ? <Figure figure={s.figure} /> : null}
         </section>
       ))}
       <section aria-labelledby="dd-links" className={styles.section}>

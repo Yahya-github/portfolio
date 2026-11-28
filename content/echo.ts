@@ -20,15 +20,31 @@ export const echo = {
       paragraphs: [
         "The speaker plays a 20 kHz tone you can't hear. The mic picks up the echo off your hand, and the Doppler shift tells which way the hand is moving.",
         "A TypeScript engine in the browser makes the tone, reads the mic and turns the echo into gesture events. It knows five gestures: push, pull, wave, open and close, and undo.",
-      ],
-    },
-    {
-      id: "camera",
-      heading: "No camera",
-      paragraphs: [
         "No camera, no extra hardware and no audio kept.",
         "The sensing happens on the laptop, and only gesture events leave it.",
       ],
+      figure: {
+        layout: "row",
+        caption:
+          "Push, wave and undo, from my own recordings. Each picture is the echo around the 20 kHz tone. Above the line the hand is moving toward the laptop, below it the hand is moving away.",
+        images: [
+          {
+            media: "echo/echo-push",
+            label: "Push",
+            alt: "Spectrogram of a push: the brightest patch sits above the centre line, with weaker patches below it at the left and right edges.",
+          },
+          {
+            media: "echo/echo-wave",
+            label: "Wave",
+            alt: "Spectrogram of a wave: bright patches on both sides of the centre line, in repeated bursts near the middle.",
+          },
+          {
+            media: "echo/echo-undo",
+            label: "Undo",
+            alt: "Spectrogram of an undo: two short bursts of bright patches, above and below the centre line, near the middle.",
+          },
+        ],
+      },
     },
     {
       id: "apps",
@@ -69,7 +85,7 @@ export const echo = {
       heading: "Honest numbers",
       paragraphs: [
         "On our presenter's laptop, after a few minutes of recordings made on it, the model gets over 70% of gestures.",
-        "In our live tests, Habit caught 14 of 15 scratches.",
+        "In one live test, Habit caught 14 of 15 scratches.",
         "Telling push from pull is still hard, and gestures from new people are harder to read than ours. Next: more data, better accuracy for new users and more hand signs for Care.",
       ],
     },
@@ -89,6 +105,17 @@ export const echo = {
         "1st place in the People First category at McGill CodeJam 16, as 4 Braincells.",
         "Ian Wilson, Eunjun Ko, Michael Lulic and me.",
       ],
+      figure: {
+        layout: "wide",
+        caption: "4 Braincells at McGill CodeJam 16, with two organizers.",
+        images: [
+          {
+            media: "achievements/codejam-16-team",
+            label: null,
+            alt: "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+          },
+        ],
+      },
     },
   ],
   links: {

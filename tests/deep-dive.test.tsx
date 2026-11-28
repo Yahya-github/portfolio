@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { DeepDiveFooter } from "@/components/deep-dive/DeepDiveFooter";
 import { EchoDeepDive } from "@/components/deep-dive/EchoDeepDive";
 import { FacturoDeepDive } from "@/components/deep-dive/FacturoDeepDive";
+import { echo } from "@/content/echo";
 import { facturo } from "@/content/facturo";
 import { site } from "@/content/site";
 
@@ -51,7 +52,6 @@ describe("EchoDeepDive", () => {
       .map((h) => h.textContent);
     expect(h2s).toEqual([
       "How it works",
-      "No camera",
       "Three apps on top",
       "The model",
       "My part",
@@ -63,9 +63,73 @@ describe("EchoDeepDive", () => {
     ]);
   });
 
-  it("has no images, one pictogram, three safe external links and Back", () => {
+  it("has eight ruled sections plus Links, with No camera merged into How it works", () => {
     const { container } = render(<EchoDeepDive />);
-    expect(screen.queryAllByRole("img")).toHaveLength(0);
+    expect(echo.sections).toHaveLength(8);
+    expect(echo.sections.map((s) => s.id)).not.toContain("camera");
+    const how = container.querySelector('section[aria-labelledby="dd-how"]');
+    expect(how?.textContent).toContain(
+      "No camera, no extra hardware and no audio kept.",
+    );
+    expect(how?.textContent).toContain(
+      "The sensing happens on the laptop, and only gesture events leave it.",
+    );
+    expect(container.querySelector("#dd-camera")).toBeNull();
+  });
+
+  it("says Habit was caught in one live test", () => {
+    render(<EchoDeepDive />);
+    expect(
+      screen.getByText("In one live test, Habit caught 14 of 15 scratches."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/our live tests/)).toBeNull();
+  });
+
+  it("shows three spectrograms in one figure and the team photo in another, each with alt and a caption", () => {
+    const { container } = render(<EchoDeepDive />);
+    const figures = [...container.querySelectorAll("figure")];
+    expect(figures).toHaveLength(2);
+    const [spectra, team] = figures;
+
+    const specImgs = [...spectra.querySelectorAll("img")];
+    expect(specImgs).toHaveLength(3);
+    expect(specImgs.map((i) => i.getAttribute("alt"))).toEqual([
+      expect.stringMatching(/^Spectrogram of a push:/),
+      expect.stringMatching(/^Spectrogram of a wave:/),
+      expect.stringMatching(/^Spectrogram of an undo:/),
+    ]);
+    expect(
+      [...spectra.querySelectorAll("li > span")].map((l) => l.textContent),
+    ).toEqual(["Push", "Wave", "Undo"]);
+    expect(spectra.querySelectorAll("figcaption")).toHaveLength(1);
+    expect(spectra.querySelector("figcaption")?.textContent).toBe(
+      "Push, wave and undo, from my own recordings. Each picture is the echo around the 20 kHz tone. Above the line the hand is moving toward the laptop, below it the hand is moving away.",
+    );
+
+    const teamImgs = [...team.querySelectorAll("img")];
+    expect(teamImgs).toHaveLength(1);
+    expect(teamImgs[0]).toHaveAttribute(
+      "alt",
+      "The team with two CodeJam organizers in front of the ECHØ slide at McGill CodeJam 16",
+    );
+    expect(team.querySelector("figcaption")?.textContent).toBe(
+      "4 Braincells at McGill CodeJam 16, with two organizers.",
+    );
+    expect(team.closest("section")?.getAttribute("aria-labelledby")).toBe(
+      "dd-team",
+    );
+
+    for (const img of container.querySelectorAll("img")) {
+      expect(img.getAttribute("alt")?.length).toBeGreaterThan(10);
+      expect(img).toHaveAttribute("loading", "lazy");
+      expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
+      expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
+    }
+  });
+
+  it("has four images, one pictogram, three safe external links and Back", () => {
+    const { container } = render(<EchoDeepDive />);
+    expect(screen.queryAllByRole("img")).toHaveLength(4);
     expect(container.querySelectorAll('[data-mark="echo"]')).toHaveLength(1);
     const links = screen.getAllByRole("link");
     expect(links.map((l) => l.textContent)).toEqual([
