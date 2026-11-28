@@ -1,0 +1,34 @@
+/* Grey at rest (the dim tone of the org mono marks), the project accent on fine-pointer hover or a touch tap. */
+.glyph {
+  display: block;
+  height: var(--mark-h);
+  width: auto;
+  fill: var(--color-dim);
+  transition: fill var(--dur-fade) var(--ease-ui);
+}
+
+.glyph[data-glyph="facturo"] {
+  --glyph-accent: var(--color-accent-facturo);
+}
+
+.glyph[data-glyph="atlantis"] {
+  --glyph-accent: var(--color-accent-atlantis);
+}
+
+.glyph[data-glyph="robot"] {
+  --glyph-accent: var(--color-accent-robot);
+}
+
+.glyph[data-glyph="echo"] {
+  --glyph-accent: var(--color-accent-echo);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :global([data-tap-colour]):hover .glyph {
+    fill: var(--glyph-accent);
+  }
+}
+
+:global([data-tap-colour][data-colour]) .glyph {
+  fill: var(--glyph-accent);
+}

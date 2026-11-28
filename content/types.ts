@@ -16,15 +16,7 @@ export interface Section {
 }
 
 export type MarkName =
-  | "mame"
-  | "mercor"
-  | "facturo"
-  | "crc"
-  | "mcgill-robotics"
-  | "gdg"
-  | "icpc"
-  | "atlantis"
-  | "echo";
+  "mame" | "mercor" | "facturo" | "crc" | "mcgill-robotics" | "gdg" | "icpc";
 
 export type ProofPhoto =
   | "diro-hackathon-2026-award"
@@ -138,7 +130,10 @@ export interface ProjectRow {
   readonly name: string;
   readonly link: LabelledLink | null;
   readonly lines: readonly [string, string, string];
+  /** Organisation mark (mono at rest, true colours on hover). Rows with a pictogram use `glyph` instead. */
   readonly mark: MarkName | null;
+  /** The project's own flat pictogram (grey at rest, accent colour on hover). */
+  readonly glyph: DiveProject | null;
   readonly preview: {
     readonly image: "mame-05-admin-overview";
     readonly alt: string;
@@ -177,7 +172,7 @@ export interface ProjectsContent {
   readonly title: string;
   readonly flagship: {
     readonly name: string;
-    readonly mark: MarkName;
+    readonly glyph: DiveProject;
     readonly lines: readonly [string, string];
     readonly imageAlt: string;
     readonly deepDive: LabelledLink;

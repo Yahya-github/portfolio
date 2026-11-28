@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { OrgMark } from "@/components/media/OrgMark";
 import { ProofPreview } from "@/components/media/ProofPreview";
 import { Heading, PageTitle } from "@/components/pages/Heading";
+import { ProjectGlyph } from "@/components/pages/ProjectGlyph";
 import type { PageProps } from "@/components/pages/types";
 import { projects } from "@/content/projects";
 import { displayFitStyle } from "@/lib/display-fit";
@@ -41,7 +42,7 @@ export function ProjectsPage({ isCurrent }: PageProps) {
             </span>
           </Heading>
           <span className={styles.leadMark}>
-            <OrgMark name={projects.flagship.mark} eager={isCurrent} />
+            <ProjectGlyph project={projects.flagship.glyph} />
           </span>
         </div>
         <p className={`t-body ${styles.leadLine}`}>
@@ -80,7 +81,11 @@ export function ProjectsPage({ isCurrent }: PageProps) {
                 >
                   {r.name}
                 </Heading>
-                {r.mark ? (
+                {r.glyph ? (
+                  <span className={styles.mark}>
+                    <ProjectGlyph project={r.glyph} />
+                  </span>
+                ) : r.mark ? (
                   <span className={styles.mark}>
                     <OrgMark name={r.mark} eager={isCurrent} />
                   </span>

@@ -189,35 +189,53 @@ describe("ProjectsPage", () => {
     }
   });
 
-  it("gives the flagship and every row its logo, mono and colour layers, in a tap-colour container", () => {
+  it("gives the flagship, Atlantis, Robot firmware and ECHØ a pictogram, and MAME and CRC problems an org mark", () => {
     const { container } = renderPage();
     const lead = container.querySelector(
       "[data-dive-source='/projects/facturo/']",
     );
     expect(lead).toHaveAttribute("data-tap-colour");
-    expect(lead?.querySelectorAll("[data-mark]")).toHaveLength(1);
-    expect(lead?.querySelector("[data-mark]")).toHaveAttribute(
-      "data-mark",
-      "facturo",
-    );
+    expect(lead?.querySelector("[data-mark]")).toBeNull();
+    expect(
+      lead?.querySelector("svg[data-glyph]")?.getAttribute("data-glyph"),
+    ).toBe("facturo");
     const items = [...container.querySelectorAll("ol > li")];
     expect(
-      items.map((li) =>
-        li.querySelector("[data-mark]")?.getAttribute("data-mark"),
+      items.map(
+        (li) =>
+          li.querySelector("svg[data-glyph]")?.getAttribute("data-glyph") ??
+          null,
       ),
-    ).toEqual(["mame", "atlantis", "crc", "crc", "echo"]);
-    expect(projects.rows.map((r) => r.mark)).toEqual([
-      "mame",
-      "atlantis",
-      "crc",
-      "crc",
-      "echo",
+    ).toEqual([null, "atlantis", null, "robot", "echo"]);
+    expect(
+      items.map(
+        (li) =>
+          li.querySelector("[data-mark]")?.getAttribute("data-mark") ?? null,
+      ),
+    ).toEqual(["mame", null, "crc", null, null]);
+    expect(projects.rows.map((r) => [r.mark, r.glyph])).toEqual([
+      ["mame", null],
+      [null, "atlantis"],
+      ["crc", null],
+      [null, "robot"],
+      [null, "echo"],
     ]);
     for (const el of [lead, ...items]) {
       expect(el).toHaveAttribute("data-tap-colour");
-      const mark = el?.querySelector("[data-mark]");
+      expect(el?.querySelectorAll("svg[data-glyph], [data-mark]")).toHaveLength(
+        1,
+      );
+    }
+    for (const svg of container.querySelectorAll("svg[data-glyph]")) {
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg.querySelector("path")?.getAttribute("fill-rule")).toBe(
+        "evenodd",
+      );
+      expect(svg.getAttribute("viewBox")).toMatch(/^\d+ \d+ \d+ \d+$/);
+    }
+    for (const mark of container.querySelectorAll("[data-mark]")) {
       expect(mark).toHaveAttribute("aria-hidden", "true");
-      const imgs = [...(mark?.querySelectorAll("img") ?? [])];
+      const imgs = [...mark.querySelectorAll("img")];
       expect(imgs).toHaveLength(2);
       expect(imgs[0].getAttribute("src")).toMatch(/-mono/);
       expect(imgs[1].getAttribute("src")).not.toMatch(/-mono/);

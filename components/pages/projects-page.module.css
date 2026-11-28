@@ -85,18 +85,18 @@
 }
 
 /* Narrow desktop rows (about 376 px at 1280, 405 px at 1366): number, name, mark and two links must stay on one line.
-   Robot firmware needs 391 px with the default gaps, so tighten the gaps and the row mark here. */
+   Robot firmware needs about 395 px with the default gaps, so tighten the gaps and the row mark here. */
 @media (min-width: 821px) and (max-width: 1349px) {
   .head {
     column-gap: var(--space-xs);
   }
 
   .links {
-    column-gap: 12px;
+    column-gap: var(--space-sm);
   }
 
   .mark {
-    --mark-h: 24px;
+    --mark-h: 22px;
   }
 }
 

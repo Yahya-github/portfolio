@@ -5,13 +5,27 @@ import { open } from "./helpers/pager";
 const ROOT = "#page-projects";
 const LEAD = `${ROOT} [data-dive-source="/projects/facturo/"]`;
 const ROWS = `${ROOT} ol > li`;
-const EXPECTED = ["facturo", "mame", "atlantis", "crc", "crc", "echo"];
+const GREY = "rgb(142, 142, 142)";
+/** Per project container: the pictogram and its accent, or the org mark kept for MAME and CRC problems. */
+const EXPECTED = [
+  { glyph: "facturo", accent: "rgb(232, 197, 71)" },
+  { mark: "mame" },
+  { glyph: "atlantis", accent: "rgb(95, 168, 240)" },
+  { mark: "crc" },
+  { glyph: "robot", accent: "rgb(242, 104, 92)" },
+  { glyph: "echo", accent: "rgb(192, 142, 242)" },
+] as const;
 
 const opacityOf = (l: Locator) =>
   l.evaluate((el) => getComputedStyle(el).opacity);
+const fillOf = (l: Locator) => l.evaluate((el) => getComputedStyle(el).fill);
 
 /** The six project containers: the flagship lead, then the five rows. */
 const containers = (page: Page): Locator => page.locator(`${LEAD}, ${ROWS}`);
+
+/** Hover target: the flagship is hovered on its name, clear of the walkthrough. */
+const hoverTarget = (item: Locator, i: number): Locator =>
+  i === 0 ? item.locator("h2, h3").first() : item;
 
 test.describe("project logos on desktop", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
@@ -20,44 +34,65 @@ test.describe("project logos on desktop", () => {
     await open(page, "/projects/", { width: 1440, height: 900 });
   });
 
-  test("every project has its logo with a mono and a colour layer", async ({
+  test("each project has the right logo: a grey pictogram, or the org mark for MAME and CRC problems", async ({
     page,
   }) => {
     const items = containers(page);
     await expect(items).toHaveCount(6);
-    for (const [i, name] of EXPECTED.entries()) {
+    for (const [i, want] of EXPECTED.entries()) {
       const item = items.nth(i);
       await expect(item).toHaveAttribute("data-tap-colour", "");
-      const mark = item.locator("[data-mark]");
-      await expect(mark).toHaveCount(1);
-      await expect(mark).toHaveAttribute("data-mark", name);
-      await expect(mark).toHaveAttribute("aria-hidden", "true");
-      const mono = mark.locator("img").first();
-      await expect
-        .poll(() =>
-          mono.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth),
-        )
-        .toBeGreaterThan(0);
-      expect(
-        await mono.evaluate((e: HTMLImageElement) => e.currentSrc),
-      ).toContain("-mono");
-      expect(await opacityOf(mark.locator("img").nth(1))).toBe("0");
+      if ("glyph" in want) {
+        const glyph = item.locator("svg[data-glyph]");
+        await expect(glyph).toHaveCount(1);
+        await expect(glyph).toHaveAttribute("data-glyph", want.glyph);
+        await expect(glyph).toHaveAttribute("aria-hidden", "true");
+        await expect(item.locator("[data-mark]")).toHaveCount(0);
+        expect(await fillOf(glyph.locator("path"))).toBe(GREY);
+      } else {
+        const mark = item.locator("[data-mark]");
+        await expect(mark).toHaveCount(1);
+        await expect(mark).toHaveAttribute("data-mark", want.mark);
+        await expect(item.locator("svg[data-glyph]")).toHaveCount(0);
+        const mono = mark.locator("img").first();
+        await expect
+          .poll(() =>
+            mono.evaluate(
+              (e: HTMLImageElement) => e.complete && e.naturalWidth,
+            ),
+          )
+          .toBeGreaterThan(0);
+        expect(
+          await mono.evaluate((e: HTMLImageElement) => e.currentSrc),
+        ).toContain("-mono");
+        expect(await opacityOf(mark.locator("img").nth(1))).toBe("0");
+      }
     }
   });
 
-  test("hovering a project turns its colour layer opaque while the mono layer stays", async ({
+  test("hovering a project fills its pictogram with its accent, or reveals the org mark's colour", async ({
     page,
   }) => {
     const items = containers(page);
-    for (let i = 0; i < 6; i++) {
+    for (const [i, want] of EXPECTED.entries()) {
       const item = items.nth(i);
-      const mark = item.locator("[data-mark]");
-      // the flagship is hovered on its name, clear of the walkthrough
-      await (i === 0 ? item.locator("h2, h3").first() : item).hover();
-      await expect.poll(() => opacityOf(mark.locator("img").nth(1))).toBe("1");
-      expect(await opacityOf(mark.locator("img").first())).toBe("1");
-      await page.mouse.move(2, 2);
-      await expect.poll(() => opacityOf(mark.locator("img").nth(1))).toBe("0");
+      await hoverTarget(item, i).hover();
+      if ("glyph" in want) {
+        const path = item.locator("svg[data-glyph] path");
+        await expect.poll(() => fillOf(path)).toBe(want.accent);
+        await page.mouse.move(2, 2);
+        await expect.poll(() => fillOf(path)).toBe(GREY);
+      } else {
+        const mark = item.locator("[data-mark]");
+        await expect
+          .poll(() => opacityOf(mark.locator("img").nth(1)))
+          .toBe("1");
+        expect(await opacityOf(mark.locator("img").first())).toBe("1");
+        await page.mouse.move(2, 2);
+        await expect
+          .poll(() => opacityOf(mark.locator("img").nth(1)))
+          .toBe("0");
+      }
     }
   });
 
@@ -120,15 +155,23 @@ test.describe("project logos on touch", () => {
     );
     const items = containers(page);
     await expect(items).toHaveCount(6);
-    for (const i of [0, 1, 4, 5]) {
+    for (const i of [0, 1, 2, 4, 5]) {
       const item = items.nth(i);
       const target =
         i === 0 ? item.locator("h2, h3").first() : item.locator("p").first();
       await target.scrollIntoViewIfNeeded();
+      const glyph = item.locator("svg[data-glyph] path");
       await target.tap();
       await expect(item).toHaveAttribute("data-colour", "");
+      if (await glyph.count()) {
+        await expect
+          .poll(() => fillOf(glyph))
+          .toBe("glyph" in EXPECTED[i] ? EXPECTED[i].accent : "");
+      }
       await target.tap();
       await expect(item).not.toHaveAttribute("data-colour", "");
+      if (await glyph.count())
+        await expect.poll(() => fillOf(glyph)).toBe(GREY);
     }
   });
 });
