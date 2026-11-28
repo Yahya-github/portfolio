@@ -35,12 +35,12 @@ const PROJECT_PAGE_PHOTOS = [
   "codejam-16-team",
 ];
 const ECHO_SPECTROGRAMS = ["push", "wave", "undo"];
-// 1-bit dithered scene renders from the team's pitch site; one shared 16:9 crop drops the clipped text at the top left
-const ECHO_APP_CROP = { left: 60, top: 100, width: 711, height: 400 };
-const ECHO_APPS = [
-  ["care", "home-care3d-help"],
-  ["lock", "home-lock3d-unlocked"],
-  ["habit", "home-habit3d-scratch"],
+// 1-bit dithered scene loops from the team's pitch site (docs/material/echo/capture-gifs.mjs). The GIFs are copied as-is so they stay animated;
+// each gets a static lossless poster from one representative frame for reduced motion and the pause button.
+const ECHO_GIFS = [
+  { name: "care", posterFrame: 130 }, // the phone shows HELP
+  { name: "lock", posterFrame: 20 }, // UNLOCKED over the video page
+  { name: "habit", posterFrame: 0 }, // the "Hands down for a moment." note
 ];
 const FACTURO_FRAMES = [
   "01-accueil",
@@ -58,7 +58,7 @@ const ATLANTIS_FRAMES = ["01", "02", "03"];
 const PNG_MARKS = ["gdg", "icpc", "mame", "mcgill-robotics", "mercor"];
 const SVG_MARKS = ["crc", "facturo"];
 
-/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean,crop?:{left:number,top:number,width:number,height:number}}[]} */
+/** @type {{key:string,input:string,widths?:(number|"native")[],quality?:number,lossless?:boolean,svg?:boolean,page?:number,gif?:boolean}[]} */
 const JOBS = [];
 for (const n of ACHIEVEMENT_NAMES) {
   JOBS.push({
@@ -121,14 +121,14 @@ for (const n of ECHO_SPECTROGRAMS) {
     quality: 78,
   });
 }
-for (const [name, file] of ECHO_APPS) {
+for (const { name, posterFrame } of ECHO_GIFS) {
+  JOBS.push({ key: `echo/echo-${name}`, input: `echo/${name}.gif`, gif: true });
   JOBS.push({
-    key: `echo/echo-${name}`,
-    input: `echo/${file}.png`,
-    // native only: resampling a 1-bit dither makes it 10x larger and blurry, and lossless native is about 3 kB
+    key: `echo/echo-${name}-poster`,
+    input: `echo/${name}.gif`,
+    page: posterFrame,
     widths: ["native"],
     lossless: true,
-    crop: ECHO_APP_CROP,
   });
 }
 // rendered by scripts/render-robot-still.mjs (pnpm model:still) from the viewer's own start pose
@@ -181,24 +181,18 @@ function fail(message) {
   process.exit(1);
 }
 
-function source(job, input) {
-  const image = sharp(input).rotate();
-  return job.crop ? image.extract(job.crop) : image;
-}
-
 async function buildRaster(job, input, group, name, produced) {
   const variants = [];
   for (const requested of job.widths) {
     const width =
       requested === "native"
-        ? job.crop
-          ? job.crop.width
-          : (await sharp(input).metadata()).width
+        ? (await sharp(input).metadata()).width
         : requested;
     const out = `${OUT}/${group}/${name}-${width}.webp`;
     produced.add(out);
     mkdirSync(dirname(out), { recursive: true });
-    const info = await source(job, input)
+    const info = await sharp(input, job.page ? { page: job.page } : {})
+      .rotate()
       .resize({ width, withoutEnlargement: true })
       .webp(
         job.lossless
@@ -215,6 +209,24 @@ async function buildRaster(job, input, group, name, produced) {
     });
   }
   return variants;
+}
+
+function buildGif(input, group, name, produced) {
+  const out = `${OUT}/${group}/${name}.gif`;
+  produced.add(out);
+  mkdirSync(dirname(out), { recursive: true });
+  copyFileSync(input, out);
+  const kb = statSync(out).size / BYTES_PER_KB;
+  if (kb > MAX_FILE_KB) fail(`over budget: ${out} ${kb.toFixed(1)}`);
+  return sharp(input)
+    .metadata()
+    .then((m) => [
+      {
+        src: `/media/${group}/${name}.gif`,
+        width: m.width,
+        height: m.pageHeight ?? m.height,
+      },
+    ]);
 }
 
 function buildSvg(input, group, name, produced) {
@@ -252,7 +264,9 @@ for (const job of JOBS) {
   const name = rest.join("/");
   const variants = job.svg
     ? buildSvg(input, group, name, produced)
-    : await buildRaster(job, input, group, name, produced);
+    : job.gif
+      ? await buildGif(input, group, name, produced)
+      : await buildRaster(job, input, group, name, produced);
   manifest[job.key] = variants.sort((a, b) => a.width - b.width);
 }
 

@@ -161,23 +161,44 @@ export const media = {
   ],
   "echo/echo-care": [
     {
-      src: "/media/echo/echo-care-711.webp",
-      width: 711,
-      height: 400,
+      src: "/media/echo/echo-care.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-care-poster": [
+    {
+      src: "/media/echo/echo-care-poster-480.webp",
+      width: 480,
+      height: 240,
     },
   ],
   "echo/echo-habit": [
     {
-      src: "/media/echo/echo-habit-711.webp",
-      width: 711,
-      height: 400,
+      src: "/media/echo/echo-habit.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-habit-poster": [
+    {
+      src: "/media/echo/echo-habit-poster-480.webp",
+      width: 480,
+      height: 240,
     },
   ],
   "echo/echo-lock": [
     {
-      src: "/media/echo/echo-lock-711.webp",
-      width: 711,
-      height: 400,
+      src: "/media/echo/echo-lock.gif",
+      width: 480,
+      height: 240,
+    },
+  ],
+  "echo/echo-lock-poster": [
+    {
+      src: "/media/echo/echo-lock-poster-480.webp",
+      width: 480,
+      height: 240,
     },
   ],
   "echo/echo-push": [
