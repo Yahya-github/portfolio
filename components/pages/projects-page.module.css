@@ -16,8 +16,17 @@
   padding-bottom: var(--space-lg);
 }
 
-.name {
+.nameRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
   margin-top: var(--space-lg);
+}
+
+/* The flagship mark sits beside the big name, sized to its cap height rather than the 28px row mark. */
+.leadMark {
+  --mark-h: calc(var(--text-display) * 0.5);
+  flex: none;
 }
 
 /* Lines stay in cols 1-6; cols 7-8 are reserved for the Phase 6 preview. */
@@ -73,6 +82,22 @@
 
 .mark {
   margin-left: auto;
+}
+
+/* Narrow desktop rows (about 376 px at 1280, 405 px at 1366): number, name, mark and two links must stay on one line.
+   Robot firmware needs 391 px with the default gaps, so tighten the gaps and the row mark here. */
+@media (min-width: 821px) and (max-width: 1349px) {
+  .head {
+    column-gap: var(--space-xs);
+  }
+
+  .links {
+    column-gap: 12px;
+  }
+
+  .mark {
+    --mark-h: 24px;
+  }
 }
 
 /* Phones: the link group wraps under the name as one left-aligned unit. */

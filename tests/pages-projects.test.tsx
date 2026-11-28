@@ -186,7 +186,42 @@ describe("ProjectsPage", () => {
     expect(img).toHaveAttribute("alt", projects.rows[0].preview?.alt);
     for (let i = 1; i < items.length; i++) {
       expect(items[i].querySelector("[data-preview]")).toBeNull();
-      expect(items[i].querySelector("[data-mark]")).toBeNull();
+    }
+  });
+
+  it("gives the flagship and every row its logo, mono and colour layers, in a tap-colour container", () => {
+    const { container } = renderPage();
+    const lead = container.querySelector(
+      "[data-dive-source='/projects/facturo/']",
+    );
+    expect(lead).toHaveAttribute("data-tap-colour");
+    expect(lead?.querySelectorAll("[data-mark]")).toHaveLength(1);
+    expect(lead?.querySelector("[data-mark]")).toHaveAttribute(
+      "data-mark",
+      "facturo",
+    );
+    const items = [...container.querySelectorAll("ol > li")];
+    expect(
+      items.map((li) =>
+        li.querySelector("[data-mark]")?.getAttribute("data-mark"),
+      ),
+    ).toEqual(["mame", "atlantis", "crc", "crc", "echo"]);
+    expect(projects.rows.map((r) => r.mark)).toEqual([
+      "mame",
+      "atlantis",
+      "crc",
+      "crc",
+      "echo",
+    ]);
+    for (const el of [lead, ...items]) {
+      expect(el).toHaveAttribute("data-tap-colour");
+      const mark = el?.querySelector("[data-mark]");
+      expect(mark).toHaveAttribute("aria-hidden", "true");
+      const imgs = [...(mark?.querySelectorAll("img") ?? [])];
+      expect(imgs).toHaveLength(2);
+      expect(imgs[0].getAttribute("src")).toMatch(/-mono/);
+      expect(imgs[1].getAttribute("src")).not.toMatch(/-mono/);
+      for (const img of imgs) expect(img).toHaveAttribute("alt", "");
     }
   });
 

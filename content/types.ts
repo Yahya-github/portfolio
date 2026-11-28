@@ -16,7 +16,15 @@ export interface Section {
 }
 
 export type MarkName =
-  "mame" | "mercor" | "facturo" | "crc" | "mcgill-robotics" | "gdg" | "icpc";
+  | "mame"
+  | "mercor"
+  | "facturo"
+  | "crc"
+  | "mcgill-robotics"
+  | "gdg"
+  | "icpc"
+  | "atlantis"
+  | "echo";
 
 export type ProofPhoto =
   | "diro-hackathon-2026-award"
@@ -169,6 +177,7 @@ export interface ProjectsContent {
   readonly title: string;
   readonly flagship: {
     readonly name: string;
+    readonly mark: MarkName;
     readonly lines: readonly [string, string];
     readonly imageAlt: string;
     readonly deepDive: LabelledLink;

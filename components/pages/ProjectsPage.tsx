@@ -28,16 +28,22 @@ export function ProjectsPage({ isCurrent }: PageProps) {
       <div
         className={`dive-surface-facturo ${styles.lead}`}
         data-dive-source={projects.flagship.deepDive.href}
+        data-tap-colour=""
       >
         <Walkthrough isCurrent={isCurrent} />
-        <Heading offset={1} className={`t-display ${styles.name}`}>
-          <span
-            style={displayFitStyle(projects.flagship.name) as CSSProperties}
-            className={`dive-title-facturo ${styles.nameWord}`}
-          >
-            {projects.flagship.name}
+        <div className={styles.nameRow}>
+          <Heading offset={1} className={`t-display ${styles.name}`}>
+            <span
+              style={displayFitStyle(projects.flagship.name) as CSSProperties}
+              className={`dive-title-facturo ${styles.nameWord}`}
+            >
+              {projects.flagship.name}
+            </span>
+          </Heading>
+          <span className={styles.leadMark}>
+            <OrgMark name={projects.flagship.mark} eager={isCurrent} />
           </span>
-        </Heading>
+        </div>
         <p className={`t-body ${styles.leadLine}`}>
           {projects.flagship.lines[0]}
         </p>
@@ -62,7 +68,7 @@ export function ProjectsPage({ isCurrent }: PageProps) {
               }
               data-dive-source={r.dive?.href}
               data-preview-item={r.preview ? "" : undefined}
-              data-tap-colour={r.mark ? "" : undefined}
+              data-tap-colour=""
             >
               <div className={styles.head}>
                 <span className="t-label c-dim tnum">{r.number}</span>
