@@ -120,6 +120,45 @@
   margin-top: var(--space-md);
 }
 
+/* Pause animations: a small text button under the caption. The row is always there, so showing the button shifts nothing. */
+.figControl {
+  margin-top: var(--space-sm);
+  min-height: 24px;
+}
+
+.figToggle {
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  text-transform: inherit;
+  letter-spacing: inherit;
+  font-family: var(--font-sans);
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+}
+
+.figToggle:focus-visible,
+.figToggle:active {
+  color: var(--color-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .figToggle:hover {
+    color: var(--color-accent);
+  }
+}
+
+@media (pointer: coarse) {
+  .figControl,
+  .figToggle {
+    min-height: var(--hit-min);
+  }
+}
+
 .links {
   grid-column: 3 / 7;
 }

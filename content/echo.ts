@@ -54,22 +54,26 @@ export const echo = {
       ],
       figure: {
         layout: "row",
-        caption: "Care, Lock and Habit, from our pitch site.",
+        caption: "Care, Lock and Habit, animated from our pitch site.",
+        pause: { pause: "Pause animations", play: "Play animations" },
         images: [
           {
             media: "echo/echo-care",
+            poster: "echo/echo-care-poster",
             label: "Care",
-            alt: "Black and white dithered picture of a person lying in a bed, with a HELP note and the word CAREGIVER beside it",
+            alt: "Animated black and white picture: a person lies in a bed, and a phone at the right shows PAIN, then HELP, with the word CAREGIVER below it",
           },
           {
             media: "echo/echo-lock",
+            poster: "echo/echo-lock-poster",
             label: "Lock",
-            alt: "Black and white dithered picture of a screen with an UNLOCKED label over a video page with a play button",
+            alt: "Animated black and white picture: a hand waves in front of a laptop showing a white page, then the page changes to a video page labelled UNLOCKED",
           },
           {
             media: "echo/echo-habit",
+            poster: "echo/echo-habit-poster",
             label: "Habit",
-            alt: "Black and white dithered picture of two crossed arms with a hand reaching down, and a laptop at the right edge",
+            alt: "Animated black and white picture: an arm and hand move beside a laptop, and a note appears reading Hands down for a moment",
           },
         ],
       },
@@ -79,8 +83,8 @@ export const echo = {
       heading: "My part",
       paragraphs: [
         "I built the sonar engine and the gesture model. Five people recorded 147 gesture takes to train it, and mostly it meant hours of pushing and pulling my hand in front of a laptop while the model was very sure it was a wave.",
-        "Calibrating it to a new laptop is a retrain of about 3 minutes on one GPU. On our presenter's laptop, after a few minutes of recordings made on it, the model gets over 70% of gestures. Telling push from pull is still hard, and gestures from new people are harder to read than ours.",
-        "Every laptop handles ultrasound differently. Setting the volume to 200% worked better than most of the fixes I spent hours on. If you close the lid, the GPU can come back capped at 10 W and train 9x slower. Nobody tells you that.",
+        "Every laptop handles ultrasound differently, so ECHØ calibrates to each one: a new laptop means a retrain of about 3 minutes on one GPU. Calibrated to our demo MacBook Pro, with one presenter, it got 48 of 50 live trials right, 96%. Gestures from new people are harder to read than ours, and telling push from pull is still hard.",
+        "The best lesson was about testing. A retrained model looked fine on every recorded take, but live it kept reading a wave as an undo, so we rolled it back. Only trying it live caught that.",
       ],
     },
     {

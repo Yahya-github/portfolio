@@ -280,10 +280,16 @@ export type EchoMediaKey =
   | "echo/echo-care"
   | "echo/echo-lock"
   | "echo/echo-habit"
+  | "echo/echo-care-poster"
+  | "echo/echo-lock-poster"
+  | "echo/echo-habit-poster"
   | "achievements/codejam-16-team";
 
 export interface EchoImage {
+  /** An animated GIF when `poster` is set, otherwise a still. */
   readonly media: EchoMediaKey;
+  /** Static frame for reduced motion and the pause button. */
+  readonly poster?: EchoMediaKey;
   readonly alt: string;
   /** Short visible word under the image, real HTML text. Null when there is none. */
   readonly label: string | null;
@@ -294,6 +300,8 @@ export interface EchoFigure {
   readonly layout: "row" | "wide";
   readonly images: readonly EchoImage[];
   readonly caption: string;
+  /** Labels of the pause/play button; present when the figure holds animations (WCAG 2.2.2). */
+  readonly pause?: { readonly pause: string; readonly play: string };
 }
 
 export interface EchoSection {

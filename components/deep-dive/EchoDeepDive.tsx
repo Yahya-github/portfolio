@@ -1,14 +1,42 @@
 import type { CSSProperties } from "react";
 import { Photo } from "@/components/media/Photo";
 import { echo } from "@/content/echo";
-import type { EchoFigure, EchoSection } from "@/content/types";
+import type { EchoFigure, EchoImage, EchoSection } from "@/content/types";
 import { displayFitStyle } from "@/lib/display-fit";
 import { media } from "@/lib/media/manifest";
+import { PauseAnimations } from "./PauseAnimations";
 import { ProjectMark } from "./ProjectMark";
 import styles from "./deep-dive.module.css";
 
 const ROW_SIZES = "(max-width: 820px) 100vw, 28vw";
 const WIDE_SIZES = "(max-width: 820px) 100vw, 45vw";
+
+/** An animated GIF as <picture>: reduced motion gets the poster, everyone else the GIF (the <img> fallback). */
+function AnimatedImage({ image }: { readonly image: EchoImage }) {
+  const gif = media[image.media][0];
+  const poster = image.poster ? media[image.poster][0] : null;
+  if (!poster) return null;
+  return (
+    <picture>
+      <source
+        media="(prefers-reduced-motion: reduce)"
+        srcSet={poster.src}
+        type="image/webp"
+      />
+      <img
+        className={styles.figImg}
+        src={gif.src}
+        data-gif={gif.src}
+        data-poster={poster.src}
+        width={gif.width}
+        height={gif.height}
+        alt={image.alt}
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  );
+}
 
 /** One <figure>: the images share a single <figcaption>; labels are real text, never baked in. */
 function Figure({ figure }: { readonly figure: EchoFigure }) {
@@ -18,13 +46,17 @@ function Figure({ figure }: { readonly figure: EchoFigure }) {
       <ul className={isRow ? styles.figImages : styles.figSingle}>
         {figure.images.map((img) => (
           <li key={img.media}>
-            <Photo
-              sources={media[img.media]}
-              alt={img.alt}
-              sizes={isRow ? ROW_SIZES : WIDE_SIZES}
-              eager={false}
-              className={styles.figImg}
-            />
+            {img.poster ? (
+              <AnimatedImage image={img} />
+            ) : (
+              <Photo
+                sources={media[img.media]}
+                alt={img.alt}
+                sizes={isRow ? ROW_SIZES : WIDE_SIZES}
+                eager={false}
+                className={styles.figImg}
+              />
+            )}
             {img.label ? (
               <span className={`t-label c-dim ${styles.figLabel}`}>
                 {img.label}
@@ -36,6 +68,9 @@ function Figure({ figure }: { readonly figure: EchoFigure }) {
       <figcaption className={`t-body c-dim measure ${styles.figCaption}`}>
         {figure.caption}
       </figcaption>
+      {figure.pause ? (
+        <PauseAnimations pause={figure.pause.pause} play={figure.pause.play} />
+      ) : null}
     </figure>
   );
 }

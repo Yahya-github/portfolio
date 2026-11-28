@@ -36,6 +36,72 @@ test("the ECHØ page has four ruled sections and Links", async ({ page }) => {
   await expect(page.locator("main")).toContainText(
     "In one live test it caught 14 of 15 scratches.",
   );
+  await expect(page.locator("main")).toContainText(
+    "it got 48 of 50 live trials right, 96%.",
+  );
+  await expect(page.locator("main")).not.toContainText("200%");
+});
+
+test("the Care, Lock and Habit pictures animate by default and the pause button swaps them to posters", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(ROUTE);
+  const imgs = page.locator("main figure img[data-gif]");
+  await expect(imgs).toHaveCount(3);
+  const sources = async (): Promise<string[]> =>
+    imgs.evaluateAll((els) =>
+      els.map((el) => (el as HTMLImageElement).currentSrc),
+    );
+  const button = page.locator("main figure button");
+  await button.scrollIntoViewIfNeeded();
+  await expect(button).toHaveText("Pause animations");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(async () => (await sources()).every((u) => u.endsWith(".gif")))
+    .toBe(true);
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await expect(button).toHaveText("Play animations");
+  await expect
+    .poll(async () =>
+      (await sources()).every((u) => u.endsWith("-poster-480.webp")),
+    )
+    .toBe(true);
+  await button.focus();
+  await page.keyboard.press("Enter");
+  await expect(button).toHaveAttribute("aria-pressed", "false");
+  await expect
+    .poll(async () => (await sources()).every((u) => u.endsWith(".gif")))
+    .toBe(true);
+});
+
+test.describe("reduced motion", () => {
+  test.use({ reducedMotion: "reduce", viewport: { width: 1440, height: 900 } });
+
+  test("posters show, the button starts as Play and plays the GIFs on request", async ({
+    page,
+  }) => {
+    await page.goto(ROUTE);
+    const imgs = page.locator("main figure img[data-gif]");
+    const sources = async (): Promise<string[]> =>
+      imgs.evaluateAll((els) =>
+        els.map((el) => (el as HTMLImageElement).currentSrc),
+      );
+    const button = page.locator("main figure button");
+    await button.scrollIntoViewIfNeeded();
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await expect
+      .poll(async () =>
+        (await sources()).every((u) => u.endsWith("-poster-480.webp")),
+      )
+      .toBe(true);
+    await button.click();
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await expect
+      .poll(async () => (await sources()).every((u) => u.endsWith(".gif")))
+      .toBe(true);
+  });
 });
 
 for (const vp of VIEWPORTS) {
@@ -68,7 +134,7 @@ for (const vp of VIEWPORTS) {
         "Habit",
       ]);
       await expect(figures.nth(1).locator("figcaption")).toHaveText(
-        "Care, Lock and Habit, from our pitch site.",
+        "Care, Lock and Habit, animated from our pitch site.",
       );
       await expect(figures.nth(2).locator("figcaption")).toHaveText(
         "4 Braincells at McGill CodeJam 16, with two organizers.",
@@ -138,7 +204,7 @@ for (const [index, name] of [
   });
 }
 
-test("the figures add no tab stops, so the links keep their order", async ({
+test("the figures add only the pause button, so the links keep their order", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -152,9 +218,8 @@ test("the figures add no tab stops, so the links keep their order", async ({
     "https://devpost.com/software/codejam16",
     "/projects/",
   ]);
-  // images and figures add no tab stops
+  // the figures add no tab stops of their own; the one control is the pause button
   await expect(page.locator("main figure [tabindex]")).toHaveCount(0);
-  await expect(page.locator("main figure a, main figure button")).toHaveCount(
-    0,
-  );
+  await expect(page.locator("main figure a")).toHaveCount(0);
+  await expect(page.locator("main figure button")).toHaveCount(1);
 });

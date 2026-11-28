@@ -218,14 +218,15 @@ describe("ECHØ copy guard", () => {
   };
   // Numbers and claims the team repo does not back (see the plan's Sources table).
   const BANNED: ReadonlyArray<readonly [string, RegExp]> = [
-    ["48 of 50", /48 of 50/],
     ["202 sessions", /\b202\b/],
     ["a 3 m range", /\b3 m /],
     ["45%", /45%/],
-    ["96", /96/],
     ["22%", /22%/],
     ["66%", /66%/],
+    ["70%", /70%/],
     ["71%", /71%/],
+    ["100 live trials", /100 (live )?trials/],
+    ["the volume and GPU-cap lessons", /200%|10 W|9x slower/],
     ["77%", /77%/],
     ["40 hours", /40 hours/],
     ["stroke", /stroke/i],
@@ -233,6 +234,11 @@ describe("ECHØ copy guard", () => {
     ["Chrome", /chrome/i],
     ["an unapproved URL", /http/i],
     ["an em dash", /—/],
+  ];
+  // The live-trial figure (48 of 50 = 96%) is allowed on the ECHØ page only.
+  const ECHO_PAGE_ONLY: ReadonlyArray<readonly [string, RegExp]> = [
+    ["48 of 50", /48 of 50/],
+    ["96", /96/],
   ];
   // The three approved external links are the only URLs allowed.
   const APPROVED_URLS = [
@@ -251,12 +257,23 @@ describe("ECHØ copy guard", () => {
     }
   }
 
-  it("gives the over 70% figure with no 45% or 96% claim", () => {
+  for (const scope of ["the Projects row", "the Achievements line"]) {
+    for (const [label, pattern] of ECHO_PAGE_ONLY) {
+      it(`${scope} has no ${label}`, () => {
+        expect(scopes[scope]).not.toMatch(pattern);
+      });
+    }
+  }
+
+  it("gives the live-trial figure once, as 48 of 50 and 96%, with no 45% or 70% claim", () => {
     const part = echo.sections.find((s) => s.id === "part");
     expect(part).toBeDefined();
     const text = JSON.stringify(part);
-    expect(text).toContain("over 70%");
-    expect(text).not.toMatch(/45%|96|22%/);
+    expect(text).toContain("it got 48 of 50 live trials right, 96%.");
+    expect(JSON.stringify(echo).match(/96/g)).toHaveLength(1);
+    expect(JSON.stringify(echo).match(/48 of 50/g)).toHaveLength(1);
+    expect(text).toContain("rolled it back");
+    expect(text).not.toMatch(/45%|22%|70%/);
   });
 
   it("keeps four sections, three with figures, and the dropped sentences off the page", () => {

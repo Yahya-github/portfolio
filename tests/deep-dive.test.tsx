@@ -1,5 +1,5 @@
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { DeepDiveFooter } from "@/components/deep-dive/DeepDiveFooter";
 import { EchoDeepDive } from "@/components/deep-dive/EchoDeepDive";
 import { FacturoDeepDive } from "@/components/deep-dive/FacturoDeepDive";
@@ -7,7 +7,24 @@ import { echo } from "@/content/echo";
 import { facturo } from "@/content/facturo";
 import { site } from "@/content/site";
 
-afterEach(cleanup);
+function stubReducedMotion(matches: boolean): void {
+  vi.stubGlobal(
+    "matchMedia",
+    (query: string): MediaQueryList =>
+      ({
+        matches: query.includes("prefers-reduced-motion") && matches,
+        media: query,
+        addEventListener: () => undefined,
+        removeEventListener: () => undefined,
+      }) as unknown as MediaQueryList,
+  );
+}
+
+beforeEach(() => stubReducedMotion(false));
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 describe("FacturoDeepDive", () => {
   it("renders one h1 and the four section headings in order", () => {
@@ -71,7 +88,10 @@ describe("EchoDeepDive", () => {
       "In one live test it caught 14 of 15 scratches.",
     );
     const part = container.querySelector('section[aria-labelledby="dd-part"]');
-    expect(part?.textContent).toContain("over 70% of gestures");
+    expect(part?.textContent).toContain(
+      "it got 48 of 50 live trials right, 96%.",
+    );
+    expect(part?.textContent).not.toMatch(/200%|10 W|over 70%/);
     expect(part?.querySelector("figure")).toBeNull();
     for (const id of ["camera", "model", "agents", "numbers", "learned"]) {
       expect(container.querySelector(`#dd-${id}`)).toBeNull();
@@ -102,13 +122,13 @@ describe("EchoDeepDive", () => {
     const appImgs = [...apps.querySelectorAll("img")];
     expect(appImgs.map((i) => i.getAttribute("alt"))).toEqual([
       expect.stringMatching(
-        /^Black and white dithered picture of a person lying in a bed/,
+        /^Animated black and white picture: a person lies in a bed/,
       ),
       expect.stringMatching(
-        /^Black and white dithered picture of a screen with an UNLOCKED label/,
+        /^Animated black and white picture: a hand waves in front of a laptop/,
       ),
       expect.stringMatching(
-        /^Black and white dithered picture of two crossed arms/,
+        /^Animated black and white picture: an arm and hand move beside a laptop/,
       ),
     ]);
     expect(
@@ -116,7 +136,7 @@ describe("EchoDeepDive", () => {
     ).toEqual(["Care", "Lock", "Habit"]);
     expect(apps.querySelectorAll("figcaption")).toHaveLength(1);
     expect(apps.querySelector("figcaption")?.textContent).toBe(
-      "Care, Lock and Habit, from our pitch site.",
+      "Care, Lock and Habit, animated from our pitch site.",
     );
     expect(apps.closest("section")?.getAttribute("aria-labelledby")).toBe(
       "dd-apps",
@@ -140,6 +160,58 @@ describe("EchoDeepDive", () => {
       expect(img).toHaveAttribute("loading", "lazy");
       expect(Number(img.getAttribute("width"))).toBeGreaterThan(0);
       expect(Number(img.getAttribute("height"))).toBeGreaterThan(0);
+    }
+  });
+
+  it("renders each animation as a picture: GIF fallback, poster for reduced motion, size and lazy loading", () => {
+    const { container } = render(<EchoDeepDive />);
+    const pictures = container.querySelectorAll("figure picture");
+    expect(pictures).toHaveLength(3);
+    for (const picture of pictures) {
+      const source = picture.querySelector("source");
+      const img = picture.querySelector("img");
+      expect(source).toHaveAttribute(
+        "media",
+        "(prefers-reduced-motion: reduce)",
+      );
+      expect(source?.getAttribute("srcset")).toMatch(/-poster-480\.webp$/);
+      expect(img?.getAttribute("src")).toMatch(/\/media\/echo\/echo-\w+\.gif$/);
+      expect(img).toHaveAttribute("width", "480");
+      expect(img).toHaveAttribute("height", "240");
+      expect(img).toHaveAttribute("loading", "lazy");
+    }
+  });
+
+  it("pauses the animations: aria-pressed toggles and each src swaps to its poster and back", () => {
+    const { container } = render(<EchoDeepDive />);
+    const button = screen.getByRole("button", { name: "Pause animations" });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    const imgs = [
+      ...container.querySelectorAll<HTMLImageElement>("img[data-gif]"),
+    ];
+    expect(imgs).toHaveLength(3);
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(button).toHaveTextContent("Play animations");
+    for (const img of imgs) expect(img.src).toMatch(/-poster-480\.webp$/);
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    expect(button).toHaveTextContent("Pause animations");
+    for (const img of imgs) expect(img.src).toMatch(/\.gif$/);
+  });
+
+  it("starts paused under reduced motion and can play the GIFs", () => {
+    stubReducedMotion(true);
+    const { container } = render(<EchoDeepDive />);
+    const button = screen.getByRole("button", { name: "Play animations" });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(button);
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    for (const img of container.querySelectorAll<HTMLImageElement>(
+      "img[data-gif]",
+    )) {
+      expect(img.src).toMatch(/\.gif$/);
+      expect(img.parentElement?.querySelector("source")?.media).toBe("not all");
     }
   });
 
