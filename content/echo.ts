@@ -68,7 +68,7 @@ export const echo = {
       id: "numbers",
       heading: "Honest numbers",
       paragraphs: [
-        "On our presenter's laptop, after a few minutes of his own recordings, the model gets over 70% of gestures.",
+        "On our presenter's laptop, after a few minutes of recordings made on it, the model gets over 70% of gestures.",
         "In our live tests, Habit caught 14 of 15 scratches.",
         "Telling push from pull is still hard, and gestures from new people are harder to read than ours. Next: more data, better accuracy for new users and more hand signs for Care.",
       ],
