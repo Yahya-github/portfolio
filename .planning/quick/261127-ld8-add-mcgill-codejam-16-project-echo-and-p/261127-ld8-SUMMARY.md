@@ -265,3 +265,25 @@ The user asked: "Also add a logo next to each project with their respective logo
 ### Open confirmations (fifth pass)
 
 6. The CRC mark is used for both CRC rows (CRC problems and Robot firmware), so they look identical; the Atlantis "A" is the game's own app icon. You can swap either for something else.
+
+## Sixth pass: pictograms instead of org marks
+
+The user said the org-style marks were not what they meant: "no the logo i meant like the yellow invoice" (the Facturo ticket pictogram from the project page).
+
+| Hash | What |
+|------|------|
+| 0a525af | Pictograms on the Projects page, tests |
+| 0befdc3 | Removed the unused Atlantis and ECHØ org marks |
+| f7ef0ed | Refreshed Projects baselines |
+
+- Pictograms: `components/pages/ProjectGlyph.tsx` (with `project-glyph.module.css`) renders the project-page outlines as inline, `aria-hidden` SVG. `ProjectMark.tsx` now exports `PROJECT_PATHS` and a tight `PROJECT_BOUNDS` viewBox per shape, so a glyph fills its height instead of the 400 grid's clear margins. The fill is grey (`--color-dim`, #8e8e8e, the tone of the org monos) at rest and the project accent on `[data-tap-colour]:hover` (fine pointer) or `[data-tap-colour][data-colour]` (touch tap, set by the existing toggles script), with the same `--dur-fade` and `--ease-ui` fade as `OrgMark`. No new JS and no new image files; `/projects/` stays at 146.7 kB gzip.
+- Where: Facturo ticket beside the big name (yellow `--color-accent-facturo` on hovering the whole lead block), Atlantis porthole (blue), Robot firmware cog (red), ECHØ laptop (violet). Content: `projects.flagship.glyph` and a new `glyph` field on each row; `mark` is now `mame`, `crc` on the two rows without a pictogram and null elsewhere.
+- MAME Tool Rental and CRC problems keep their org marks exactly as before (mono, true colours on hover), because no pictogram exists for them.
+- Layout: the pictograms are slightly wider than the CRC mark (the cog is square), so "Robot firmware" needed 377 px against 376 px at 1280. In the 821 to 1349 px band the row mark is now 22 px (was 24), the link gap 8 px (was 12) and the head gap stays 4 px; the head needs 371 px. At 1366 and up the default gaps fit (397 of 405 px). Heads checked at 1280x720, 1366x768 and 1440x900; phone widths unchanged.
+- Removed (unused after this pass): `docs/material/logos/atlantis-mark*.png` and `echo-mark*.svg`, their `build-media.mjs` entries, manifest keys, `public/media/marks` outputs and `links.md` rows, plus the `atlantis` and `echo` members of `MarkName` and the flagship's `mark`. The `facturo` org mark is kept (the Experience page still uses it), as are `crc` and `mame`.
+- Tests: `tests/pages-projects.test.tsx` (glyphs on flagship, Atlantis, Robot and ECHØ with `aria-hidden`; org marks on MAME and CRC problems; one logo per container), `e2e/projects-marks.spec.ts` (computed fill is rgb(142, 142, 142) at rest and the matching accent on hover for each pictogram; MAME and CRC problems reveal their colour layer; touch tap fills and releases; heads on one line at 1280, 1366 and 1440), and `e2e/layout.spec.ts` (the "no svg ornament" check now allows `svg[data-glyph]`, only inside `#page-projects`).
+- Results: typecheck, lint and format:check clean; `pnpm test` 65 files, 1000 passed; build ok; `measure:js` exits 0; chromium, chromium-nojs, chromium-phone and chromium-touch 593 passed, 1 failed, 6 skipped. The failure is the `pager-overflow.spec.ts` "short desktop screen" wheel-timing spec, which passes when re-run alone. `letters-glide.spec.ts:244` is a known pre-existing failure on a clean main build; it failed in the previous pass and passed in this one. Visual project in the CI image: the old baselines were within the 0.2% tolerance, so they were force-refreshed (`--update-snapshots=all`) for the 8 Projects ones (four `projects-*`, plus the mame, play, robot and walkthrough states), then 55 passed without update.
+
+### Open confirmation (sixth pass)
+
+7. MAME Tool Rental and CRC problems have no pictogram in the project-page style, so they keep their org marks and look different from the other four. You may want pictograms drawn for those two in the same flat style.
